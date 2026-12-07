@@ -1,0 +1,223 @@
+% Copyright (C) 2018-2020 Pasquale Claudio Africa and the LaTeX community.
+% A full list of contributors can be found at
+%
+%     https://github.com/elauksap/hsbo-beamertheme
+% 
+% This file is part of beamerthemehsbo.
+% 
+% beamerthemehsbo is free software: you can redistribute it and/or modify
+% it under the terms of the GNU General Public License as published by
+% the Free Software Foundation, either version 3 of the License, or
+% (at your option) any later version.
+% 
+% beamerthemehsbo is distributed in the hope that it will be useful,
+% but WITHOUT ANY WARRANTY; without even the implied warranty of
+% MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+% GNU General Public License for more details.
+% 
+% You should have received a copy of the GNU General Public License
+% along with beamerthemehsbo. If not, see <http://www.gnu.org/licenses/>.
+
+\mode<presentation>
+
+\RequirePackage{tikz}
+
+
+% CUSTOMIZE STRUCTURE ELEMENTS. ------------------------------------------------
+\setbeamertemplate{blocks}[default]
+
+\setbeamertemplate{section in toc}[square]
+\setbeamertemplate{subsection in toc}[square]
+
+\setbeamertemplate{itemize items}[square]
+\setbeamertemplate{itemize subitem}[triangle]
+
+\setbeamertemplate{navigation symbols}{}
+
+\defbeamertemplate{itemize item}{hsbo}
+{\scriptsize\raise1.25pt\hbox{\donotcoloroutermaths$\bullet$}}
+
+\defbeamertemplate{itemize subitem}{hsbo}
+{\scriptsize\raise1.25pt\hbox{\donotcoloroutermaths$\bullet$}}
+
+\defbeamertemplate{itemize subsubitem}{hsbo}
+{\scriptsize\raise1.25pt\hbox{\donotcoloroutermaths$\bullet$}}
+
+
+\defbeamertemplate{itemize item}{hsboWDH}
+{\scriptsize\raise1.25pt\hbox{\donotcoloroutermaths$\bullet$}}
+
+\defbeamertemplate{itemize subitem}{hsboWDH}
+{\scriptsize\raise1.25pt\hbox{\donotcoloroutermaths$\bullet$}}
+
+\defbeamertemplate{itemize subsubitem}{hsboWDH}
+{\scriptsize\raise1.25pt\hbox{\donotcoloroutermaths$\bullet$}}
+
+
+\setbeamertemplate{itemize item}[hsbo]
+\setbeamertemplate{itemize subitem}[hsbo]
+\setbeamertemplate{itemize subsubitem}[hsbo]
+
+% STRUCTURE FRAME TEMPLATE DEFINITIONS. ----------------------------------------
+% Title page.
+\defbeamertemplate*{title page}{hsbo}{%
+    {%
+       	\usebeamercolor{frametitle}\colorlet{hsbo@@temp}{bg}%
+	    \begin{tikzpicture}[overlay, remember picture]
+	        \fill[color=hsbo@@temp] (current page.north west) rectangle ([shift = {(0, -0.45\paperheight)}] current page.north east);
+	    \end{tikzpicture}
+    }
+    
+    \vspace{-2.65\baselineskip}
+    \begin{minipage}[b][0.35\paperheight]{\textwidth}
+        \vspace{\baselineskip}
+        \usebeamerfont{title}
+        \usebeamercolor[fg]{frametitle}
+        \inserttitle
+    \end{minipage}
+    
+    \begin{minipage}[t][0.1\paperheight]{\textwidth}
+        \usebeamerfont{subtitle}
+        \usebeamercolor[fg]{frametitle}
+        \insertsubtitle
+    \end{minipage}
+
+    \vspace{\baselineskip}
+    
+    % Set the title graphic in a zero-height box, so that
+    % the position of other elements is not affected.
+    {\vfuzz=9999pt\vbox to 0pt {
+        \raggedleft
+        \inserttitlegraphic
+    }}
+    
+    \begin{minipage}[t]{\textwidth}
+        \usebeamerfont{author}
+        \insertauthor
+    \end{minipage}
+    
+    \vspace*{\baselineskip}
+    \begin{minipage}[t]{\textwidth}
+        \usebeamerfont{institute}
+        \insertinstitute
+    \end{minipage}
+    
+    \vspace*{\baselineskip}
+    \begin{minipage}[t]{\textwidth}
+        \usebeamerfont{date}
+        \insertdate
+    \end{minipage}
+
+   	\vspace*{0pt plus 100fill}
+    
+    \addtocounter{framenumber}{-1}
+    \addtocounter{realframenumber}{-1}
+}
+
+% Section page.
+\defbeamertemplate*{section page}{hsbo}{%
+    {%
+        \usebeamercolor{frametitle}\colorlet{hsbo@@temp}{bg}%
+        \begin{tikzpicture}[overlay, remember picture]
+            \fill[color=hsbo@@temp] (current page.north west) rectangle ([shift = {(0, -0.45\paperheight)}] current page.north east);
+        \end{tikzpicture}%
+    }
+    
+    \vspace{-2.5\baselineskip}
+    \begin{minipage}[b][0.45\paperheight]{\textwidth}
+        \usebeamerfont{sectiontitle}
+        \usebeamercolor[fg]{frametitle}
+        \let\hyperlink\@secondoftwo\insertsection
+    \end{minipage}
+
+    \vspace{1.5\baselineskip}
+    \begin{minipage}[t][0.55\paperheight]{\textwidth}
+        \usebeamerfont{subsectiontitle}
+        \usebeamercolor[bg]{frametitle}
+        \insertsubsection
+    \end{minipage}
+}
+
+% \AtBeginSection[]{%
+%     \begin{frame}[plain, noframenumbering]{}
+%         \sectionpage
+%     \end{frame}%
+% }
+
+% Subsection page.
+\defbeamertemplate*{subsection page}{hsbo}{%
+    {%
+        \usebeamercolor{frametitle}\colorlet{hsbo@@temp}{bg}%
+        \begin{tikzpicture}[overlay, remember picture]
+        \fill[color=hsbo@@temp] (current page.north west) rectangle ([shift = {(0, -0.45\paperheight)}] current page.north east);
+        \end{tikzpicture}%
+    }
+    
+    \vspace{-2.5\baselineskip}
+    \begin{minipage}[b][0.45\paperheight]{\textwidth}
+        \usebeamerfont{sectiontitle}
+        \usebeamercolor[fg]{frametitle}
+        \let\hyperlink\@secondoftwo\insertsection
+    \end{minipage}
+    
+    \vspace{1.5\baselineskip}
+    \begin{minipage}[t][0.55\paperheight]{\textwidth}
+        \usebeamerfont{subsectiontitle}
+        \usebeamercolor[bg]{frametitle}
+        \insertsubsection
+    \end{minipage}
+}
+
+
+% \AtBeginSubsection[]{%
+%     \begin{frame}[plain, noframenumbering]{}
+%         \subsectionpage
+%     \end{frame}%
+% }
+
+
+%%
+%% ----------- commands \exercise, \tryit and \tryout  
+%%
+\newcommand{\exercise}[1]{
+\hfill
+\begin{minipage}[t]{0.1\textwidth}
+\vspace{0pt}
+\includegraphics[scale=0.15]{graphics/notebook.pdf}
+\end{minipage}
+\hspace{1ex}
+\begin{minipage}[t]{0.7\textwidth}
+  \color{blue2!90!black}#1
+\end{minipage}
+\hfill
+}
+
+
+\newcommand{\tryit}[1]{
+    \begin{tikzpicture}[overlay]
+        \node at #1 {
+            \includegraphics[scale=0.075]{graphics/notebook.pdf}
+        };
+    \end{tikzpicture}
+}
+
+\newcommand{\tryout}{
+\begin{center}
+  \begin{tikzpicture}
+    \draw[white] (-0.75,-0.5) rectangle (7.5,0.5);
+    \node (N) at (0,0) {
+        \includegraphics[scale=0.1]{graphics/notebook.pdf}
+    };
+    \node[anchor=west] (T) at (1,0) {
+        \hspace{0.5ex}\color{blue2!90}Probieren Sie es im Notebook aus!
+    };
+    \draw[blue2,ultra thick,>=triangle 45,->,shorten >=0.35ex] (T) -- (N);
+  \end{tikzpicture}
+\end{center}
+}
+%%
+%%
+%%
+
+
+\mode<all>

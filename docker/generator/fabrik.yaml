@@ -1,0 +1,63 @@
+# Demo-Generator: welche Linien simuliert werden
+#
+# Vererbung: standard -> werk -> linie (das Speziellere gewinnt).
+# Änderungen hier wirken nach einem Neustart des Generators:
+#   docker compose --profile demo restart generator
+# Zur Laufzeit geht vieles auch per MQTT (siehe linie/generator.py):
+#   mosquitto_pub -t ruhrplatine/bochum/linie2/sim/set -m '{"drift": 0.003}'
+#   mosquitto_pub -t ruhrplatine/bochum/linie2/sim/set -m '{"aoi_modus": "edge"}'
+
+firma: ruhrplatine
+
+standard:
+  takt: 8              # s zwischen zwei Platinen am Einlauf
+  jitter: 0.2          # Streuung je Abschnitt in s
+  stationen:           # RFID-Station: Fahrzeit ab Einlauf in s
+    r1: 0              #   Einlauf
+    r2: 3              #   nach dem Bestücker
+    r3: 6              #   vor der AOI-Kamera
+    r4: 8              #   Auslauf
+  dup: 0.03            # Doppellesungen
+  miss: 0.01           # fehlende Lesungen
+  late: 0.01           # verspätet zugestellte Nachrichten
+  late_delay: 10       # mittlere Verspätung in s
+  stau: 0.0            # Anteil Platinen, die an einer Station hängen bleiben
+  stau_dauer: 15
+  drift: 0.0           # Verlangsamung pro Platine (0.001 = +0,1 % je Platine)
+
+  # AOI-Kamera (Raspberry Pi): Bild der Palette mit den drei Steinen
+  aoi: {nach: r3, versatz: 1.0}   # 1 s nach r3; "aoi: false" = keine Kamera
+  aoi_jitter: 0.3      # zufällige Streuung der Steinposition in mm
+  aoi_rot: 1.5         # zufällige Verdrehung in Grad
+  aoi_drift: 0.0       # Wanderung in mm pro Platine seit der letzten Kalibrierung
+  aoi_fehlt: 0.01      # Wahrscheinlichkeit, dass ein Stein fehlt
+  aoi_modus: zentral   # zentral: ganzes Bild per MQTT | edge: nur Ergebnis
+                       # hybrid: Ergebnis + NIO-Bilder in MinIO (Claim-Check)
+  aoi_format: png      # png (verlustfrei) oder jpeg
+  aoi_aufloesung: 2.5  # 2.5 -> ca. 2000x1700 px, als PNG ca. 6 MB pro Bild
+  aoi_stichprobe: 0.01 # hybrid: Anteil IO-Bilder, die trotzdem abgelegt werden
+
+werke:
+
+  # Zum Einstieg: ein Werk, wenige Linien.
+  # Linie 3 fehlt absichtlich -- das ist die echte LEGO-Linie im Seminarraum.
+  # Ohne LEGO-Linie einfach einkommentieren.
+  bochum:
+    linien:
+      linie1: {}
+      linie2: {takt: 6}
+      # linie3: {}
+      linie4:                    # wird langsam schlechter
+        drift: 0.001             #   Takt: +0,1 % je Platine
+        aoi_drift: 0.01          #   Bestückung: nach ~150 Platinen über 1,5 mm
+                                 #   -> {"kalibrieren": true} setzt beides zurück
+
+  # Später: weitere Werke. "linien: 8" erzeugt linie1 ... linie8.
+  # brno:
+  #   linien: 8
+  # penang:
+  #   takt: 10
+  #   linien:
+  #     linie1: {}
+  #     linie2:
+  #       stationen: {r1: 0, r2: 2, r3: 4, r4: 7}

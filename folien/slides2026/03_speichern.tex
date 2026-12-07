@@ -1,0 +1,136 @@
+%%
+%% Block 3 -- Speichern und Sehen (ca. 12 min)
+%%
+\section{Speichern und Sehen}
+\begin{frame}{}
+\sectionpage
+\end{frame}
+
+
+% --- Zeitreihen sind anders ----------------------------------------
+\begin{frame}{Zeitreihen sind anders}
+\vspace{-1ex}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\textbf{Klassische Datenbank}
+\begin{itemize}
+  \item Datensätze werden geändert
+  \item Beziehungen zwischen Objekten (Fremdschlüssel, Joins)
+  \item Anfrage: \emph{„Kunde 4711“}
+\end{itemize}
+\end{column}
+\begin{column}{0.48\textwidth}
+\textbf{Zeitreihen}
+\begin{itemize}
+  \item Nur anhängen, nie ändern
+  \item Sehr viele, gleichartige Messwerte
+  \item Anfrage: \emph{„die letzten 15 Minuten“}, verdichtet (pro Minute, pro Station)
+  \item Alte Daten verdichten oder löschen (\emph{Retention})
+\end{itemize}
+\end{column}
+\end{columns}
+
+\bigskip
+\textbf{Zeitreihen-Datenbanken}
+\begin{itemize}
+  \item InfluxDB, TimescaleDB (PostgreSQL), QuestDB, Prometheus, \ldots
+  \item Speicherung und Index auf Zeit optimiert
+\end{itemize}
+\begin{tikzpicture}[overlay]
+\node at (9.8,1.3) {\includegraphics[scale=0.1]{graphics/influxdb-logo.png}};
+\end{tikzpicture}
+\end{frame}
+
+
+% --- Datenmodell ---------------------------------------------------
+\begin{frame}{Datenmodell einer Zeitreihe}
+\vspace{-1ex}
+\textbf{Ein Messpunkt in InfluxDB (Line Protocol)}
+\bigskip
+
+\begin{center}
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[font=\ttfamily\small]
+  \node[anchor=west,inner sep=0] (m)  at (0,0) {\color{blau}rfid};
+  \node[anchor=west,inner sep=0] (t)  at (m.east) {,\color{hsbo}werk=bochum,linie=linie3,station\_id=r2};
+  \node[anchor=west,inner sep=0] (f)  at ($(t.east)+(0.15,0)$) {\color{black}uuid=\char34 04A3F2B1\char34};
+  \node[anchor=west,inner sep=0] (ts) at ($(f.east)+(0.15,0)$) {\color{grau}1796663112};
+
+  \tikzset{lab/.style={font=\small\sffamily,align=center}}
+  \draw[decorate,decoration={brace,mirror,amplitude=4pt},blau] ($(m.south west)+(0,-0.1)$) -- ($(m.south east)+(0,-0.1)$)
+     node[midway,below=5pt,lab,blau] {Measurement};
+  \draw[decorate,decoration={brace,mirror,amplitude=4pt},hsbo] ($(t.south west)+(0.1,-0.1)$) -- ($(t.south east)+(0,-0.1)$)
+     node[midway,below=5pt,lab,hsbo] {Tags\\(indiziert)};
+  \draw[decorate,decoration={brace,mirror,amplitude=4pt}] ($(f.south west)+(0,-0.1)$) -- ($(f.south east)+(0,-0.1)$)
+     node[midway,below=5pt,lab] {Fields\\(Werte)};
+  \draw[decorate,decoration={brace,mirror,amplitude=4pt},grau] ($(ts.south west)+(0,-0.1)$) -- ($(ts.south east)+(0,-0.1)$)
+     node[midway,below=5pt,lab,grau] {Zeitstempel};
+\end{tikzpicture}}
+\end{center}
+
+\bigskip
+\begin{itemize}
+  \item \textbf{Series} = alle Punkte mit gleichem Measurement und gleichen Tags\\
+        {\footnotesize\color{grau} hier: eine Zeitreihe pro Reader -- bei 40 Linien also 160 Series}
+\end{itemize}
+
+\pause
+\medskip
+\textbf{Designfrage:} Platinen-ID als Tag oder als Field?
+\begin{itemize}
+  \item Als Tag: eine neue Series \emph{pro Platine} -- Index wächst unbegrenzt
+  \item[$\Rightarrow$] \textbf{Kardinalität} beachten: Tags nur für wenige Ausprägungen
+\end{itemize}
+\end{frame}
+
+
+% --- Pipeline ------------------------------------------------------
+\begin{frame}{Die Pipeline}
+\vspace{1ex}
+\begin{center}
+\begin{tikzpicture}[scale=0.9,transform shape,
+    box/.style={rectangle,rounded corners=0.3ex,draw=black!40,thick,inner sep=1.2ex,font=\small,align=center},
+    lnk/.style={ultra thick,black!20,-{Latex[length=2.5mm]}}]
+
+  \node[box,fill=rot2] (L) at (0,0) {LEGO-\\Linie};
+  \node[box] (B) at (2.9,0) {\textbf{MQTT}\\[-0.3ex]{\scriptsize Broker}};
+  \node[box,fill=white,font=\scriptsize] (W) at (5.4,0) {Writer};
+  \node (D) at (7.8,0) {\includegraphics[scale=0.9]{graphics/database.pdf}};
+  \node[font=\scriptsize] at (7.8,-1.0) {InfluxDB};
+  \node[box,fill=blau2] (G) at (7.8,2.4) {Grafana\\[-0.3ex]{\scriptsize Dashboard}};
+
+  \draw[lnk] (L) -- (B);
+  \draw[lnk] (B) -- (W);
+  \draw[lnk] (W) -- (D);
+  \draw[lnk,{Latex[length=2.5mm]}-{Latex[length=2.5mm]}] (D.north) -- (G);
+
+  \node[font=\scriptsize,grau] at (1.45,0.45) {JSON};
+  \node[font=\scriptsize,grau] at (1.45,-1.2) {\ttfamily .../linie3/rfid/+};
+  \node[font=\scriptsize,grau,align=center] at (9.9,1.2) {Abfrage alle\\5 Sekunden};
+\end{tikzpicture}
+\end{center}
+
+\medskip
+\begin{itemize}
+  \item Alles läuft als Docker-Container -- in wenigen Minuten aufgesetzt
+  \item \emph{Writer}: abonnieren, umwandeln, schreiben {\footnotesize\color{grau}(z.\,B. Telegraf)}
+\end{itemize}
+\end{frame}
+
+
+% --- Grafana live --------------------------------------------------
+\begin{frame}[fragile]{\live Das Dashboard}
+\vspace{-1ex}
+\begin{center}
+\platzhalter{10}{3.6}{Grafana-Dashboard der Linie (Screenshot als Rückfall, falls live nicht geht)}
+\end{center}
+
+\textbf{Abfrage: Lesungen pro Reader und Minute} {\footnotesize (Flux)}
+\begin{plaincode}[basicstyle=\ttfamily\scriptsize]
+from(bucket: "akis")
+  |> range(start: -15m)
+  |> filter(fn: (r) => r._measurement == "rfid" and r._field == "uuid")
+  |> group(columns: ["station_id"])
+  |> aggregateWindow(every: 1m, fn: count)
+\end{plaincode}
+\end{frame}

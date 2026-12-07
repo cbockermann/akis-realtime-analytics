@@ -1,0 +1,380 @@
+\documentclass[t,german]{beamer}
+
+\usepackage{ngerman}
+\usepackage{tikz}
+\usepackage{varwidth}
+\usepackage{eurosym}
+\usepackage{xcolor}
+
+\usetikzlibrary{arrows,mindmap,trees}
+\usetikzlibrary{matrix,overlay-beamer-styles,arrows,mindmap,trees,positioning,arrows.meta,shapes,shapes.misc}
+\usetikzlibrary{decorations.pathreplacing,angles,quotes}
+
+\usetheme[numbering=fullbar]{hsbo}
+\usecolortheme{hsbo}
+
+
+\author{Prof. Dr. Christian Bockermann}
+\title{Echtzeitdaten und Visualisierung}
+\subtitle{}
+\date{{\em AKIS Seminar} -- 24. November 2025}
+
+\setcounter{tocdepth}{1}
+
+
+\lstdefinestyle{mySQL}{
+	language={SQL},
+	showtabs=true,
+	tab=,
+	tabsize=2,
+	basicstyle=\ttfamily\footnotesize,%\setstretch{.5},
+	keywordstyle=\ttfamily\color{keywordcolour},
+%	stringstyle=\color{stringcolour},
+	showstringspaces=false,
+	alsoletter={1234567890},
+	rulecolor=\color{black!20},
+	% framexleftmargin=\framemargin,
+	framexleftmargin=1ex,
+	framextopmargin=0.5ex,
+	framexbottommargin=0.5ex,
+	framexrightmargin=1ex,
+	backgroundcolor=\color{black!4},
+	breakindent=.5\textwidth,frame=tb,breaklines=true,
+	xleftmargin=.05\textwidth, xrightmargin=.05\textwidth
+}
+
+\lstnewenvironment{sql}[1][]{\lstset{style=mySQL}}{}
+
+
+\begin{document}
+
+\begin{frame}
+\maketitle
+\end{frame}
+
+\input{vorstellung}
+
+
+
+\input{slides/use_case_formula1}
+\input{slides/use_case_iptv}
+
+
+\begin{frame}{KI und Data Science}
+
+\begin{tikzpicture}
+\input{slides/graphics/data-science-industries}
+\end{tikzpicture}
+\end{frame}
+
+
+
+%%
+%% Formal: Echtzeitdaten, Speicherung und Verarbeitung
+%%
+
+
+\begin{frame}{Echtzeitdaten}
+\textbf{Echtzeitdaten}
+
+\begin{itemize}
+	\item Zeitgebundene Messwerte (Fabrik, Formel 1,...)
+	\item Daten stellen häufig Momentaufnahme dar
+	\item Was heisst {\color{blau}\em Echtzeit}? Auflösung?
+\end{itemize}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.8,transform shape]
+\input{slides/graphics/orders}
+\end{tikzpicture}
+\end{center}
+
+\end{frame}
+
+\input{slides/visitor_example}
+
+%%
+%%
+%% Vorstellung: LEGO Shop
+%%
+%%
+\section{LEGO Schoko-Fabrik}
+\begin{frame}{}
+\sectionpage
+\end{frame}
+
+\begin{frame}{Beispiel}
+\begin{tikzpicture}[overlay,shift={(5.75,-2.75)}]
+\node[rectangle,draw=black!20] at (0,0) {
+  \includegraphics[scale=0.3]{graphics/schoko_shop.png}
+};
+\end{tikzpicture}
+\end{frame}
+
+
+\begin{frame}[plain]{}
+\begin{tikzpicture}[overlay,shift={(5.5,-4)}]
+\node at (0,0) {
+	\includegraphics[scale=0.13]{graphics/schoko_sortierer.jpeg}
+};
+\node[anchor=east] at (6.5,4.25) { \includegraphics[scale=0.15]{slides/graphics/hsbo.pdf}};
+\end{tikzpicture}
+\end{frame}
+
+
+\begin{frame}{Beispiel}
+\textbf{Erkennen von Schoko-Kugeln}
+\begin{center}
+\begin{tikzpicture}
+\node at (0,0) {
+	\includegraphics[scale=0.05,angle=-90]{graphics/foerderband.jpeg}
+};
+\node at (6,0) {
+	\includegraphics[scale=0.05,angle=-90]{graphics/foerderband_detail.jpeg}
+};
+
+\end{tikzpicture}
+\end{center}
+\end{frame}
+
+
+
+\begin{frame}[fragile]{LEGO Farbsensor}
+\vspace{-2ex}
+\textbf{LEGO Farbsensor}
+\begin{tikzpicture}[overlay]
+\node[scale=0.1] at (6,-1) {
+	\includegraphics{slides/graphics/lego-color-sensor.png}
+};
+\end{tikzpicture}
+
+\begin{itemize}
+	\item Vordefinierte Farben erkennen
+	\item RGB Farbwerte auslesen
+\end{itemize}
+
+\vfill
+
+\begin{python}
+senor = ColorSensor('B')
+
+# Farbwerte auslesen
+(rot,gruen,blau,helligkeit) = sensor.get_color_rgbi()
+\end{python}
+
+\end{frame}
+
+
+\begin{frame}{Beispiel}
+\vspace{-2ex}
+\textbf{Erkennen von Schoko-Kugeln}
+\bigskip
+
+\begin{tikzpicture}
+\node at (6.5,3) {
+Daten:
+};
+
+
+\node at (6.5,0.5) {
+	\begin{tikzpicture}[scale=0.6,transform shape]
+	\input{slides/graphics/camera}
+	\end{tikzpicture}
+};
+
+\node at (0,3) {
+	Sensorische Messung $x$
+};
+
+\node at (0,2) {
+	\includegraphics[scale=0.05]{graphics/lego-color-sensor.png}
+};
+
+\node at (1.75,2) {
+	\includegraphics[scale=0.05]{graphics/red.png}
+};
+
+
+\node[anchor=north,align=center] at (0,.75) {
+	RGB Farbwerte \\
+	Rot: 98 \\  % 98
+	Grün: 23\\   % 23
+	Blau: 33     % 33
+};
+
+\end{tikzpicture}
+\end{frame}
+
+
+\begin{frame}{Beispiel}
+\vspace{-2ex}
+\textbf{RGB-Werte im Verlauf}
+\begin{center}
+\begin{tikzpicture}[scale=0.1]
+% \input{graphics/fussball_gold.tex}
+\onslide<1-1>{
+\node at (0,0) {
+	\begin{tikzpicture}[scale=0.9,transform shape]
+	\input{slides/graphics/camera}
+	\end{tikzpicture}
+};
+}
+\onslide<2->{
+\node at (0,0) {
+	\includegraphics[scale=0.275]{slides/graphics/cam_plot.png}
+};
+}
+\end{tikzpicture}
+\end{center}
+
+\end{frame}
+
+
+
+
+
+
+
+\section{Verarbeitung von Echtzeitdaten}
+\begin{frame}{}
+\sectionpage
+\end{frame}
+
+
+% \begin{frame}{Zeitreihendaten}
+% \textbf{Kontinuierliche Datenströme}
+
+% \begin{itemize}
+% 	\item Viele Sensoren liefern kontinuierliche Meßwerte
+% 	\item Zeitreihe = Sammlung gleich strukturierter Meßwerte 
+% \end{itemize}
+
+% \bigskip
+% \pause
+
+% \textbf{Messaging Systeme als Grundlage}
+
+% \begin{itemize}
+% 	\item Systeme kommunizieren über Nachrichten
+% 	\item Nachrichten werden über Kanäle (topic) geschickt
+% 	\item Systeme können Kanäle abbonieren
+% 	\medskip
+
+% 	\item -> Event-basierte Software-Systeme!
+% \end{itemize}
+
+% \end{frame}
+
+
+
+
+
+% \section{Beispiel}
+% \begin{frame}{}
+% \sectionpage
+% \end{frame}
+
+
+
+\begin{frame}[fragile]{LEGO Fabrik}
+\vspace{-2ex}
+
+\begin{tikzpicture}
+
+\node[rectangle,draw=black!80] (CAM) at (0,-1.25) {Kamera};
+\draw[ultra thick,black!20,->] (CAM.south) -- (0,-3) -- (2,-3);
+
+\node[align=center,scale=0.75] at (0,-4) {
+	Topic:\\ {\ttfamily akis/lego/camera}
+};
+
+\node[scale=0.75] at (3,-2) {\alert{https://mqtt.hsbo.de}};
+\node[rectangle,thick,inner sep=2ex,rounded corners=0.25ex,draw=black!40] at (3,-3) {\textbf{MQTT}};
+
+\node[scale=0.75] at (3,-4) {Broker};
+
+\draw[ultra thick,black!20,->] (4,-3) -- (7.25,-3);
+\node (D) at (8,-3) {
+	\includegraphics[scale=1]{graphics/database.pdf}
+};
+\node[scale=0.75] at (8.1,-4) {
+	Datenbank
+};
+\node[scale=0.75] at (8,-4.5) {\alert{https://influxdb.hsbo.de}};
+
+\node[rectangle,draw=black!40,fill=white,scale=0.75] at (5.625,-3) {Writer};
+
+\node[align=left,scale=0.75] (G) at (8,-.5) {
+	\includegraphics[scale=0.125]{graphics/grafana-screenshot.png}
+};
+\node[scale=0.75] at (8,.5) {\alert{https://grafana.hsbo.de}};
+\draw[ultra thick,black!20,<->] (G) -- (D);
+
+\end{tikzpicture}
+
+\medskip
+\begin{itemize}
+	\item Kamera liefert R/G/B Wert + Intensität (JSON-Format): \\*[1ex]
+\begin{center}
+\footnotesize{\ttfamily \{ '\_r':9, '\_g':8, '\_b':4, '\_i': 24 \}}
+\end{center}
+\end{itemize}
+\end{frame}
+
+
+% \begin{frame}{Streaming Data}
+% \vspace{-2ex}
+% \textbf{Broker: {\color{blau}\ttfamily https://mqtt.hsbo.de}}
+
+% \begin{center}
+% \includegraphics[scale=0.3]{graphics/mqtt-hsbo-de-topics.png}
+% \end{center}
+
+% \begin{center}
+% {\footnotesize Benutzername: {\ttfamily akis}\ \ Kennwort: {\ttfamily summerschool2023}}
+% \end{center}
+
+% \end{frame}
+
+
+% \begin{frame}[fragile]{Streaming Data}
+% \vspace{-2ex}
+% \textbf{Datenstrom der LEGO Fabrik}
+
+% \begin{python}
+% #...
+
+% def on_message(client, userdata, msg):
+%     topic = msg.topic
+%     body = msg.payload.decode()
+
+%     print(f"Received '{body}'")
+%     print(f"  from topic {topic}")
+
+% client = connect_mqtt()
+% client.subscribe("akis/lego/camera")
+% client.on_message = on_message
+
+% client.loop_forever()
+% \end{python}
+
+% \end{frame}
+
+\input{slides/02_influx/index}
+
+\input{slides/01_grafana/index}
+
+% % \input{00_was_ist_ki}
+
+% % \input{01_akis}
+
+% \input{02_projekte}
+
+% \input{03_ki_ml}
+
+% \input{04_neural_nets}
+
+% % \input{05_chatgpt}
+
+% \input{06_open_questions}
+\end{document}

@@ -1,0 +1,271 @@
+%%
+%% Block 0 -- Einstieg mit Rahmenhandlung (ca. 8 min)
+%%
+%% Rahmenhandlung: die (fiktive) Ruhrplatine AG -- 6 Werke, 40 SMD-Linien.
+%% Die LEGO-Linie im Raum ist "Linie 3 im Werk Bochum".
+%%
+
+% --- Vorstellung (kurz) --------------------------------------------
+\input{slides2026/vorstellung}
+
+
+% --- Das Produkt: ein Radarsensor ---------------------------------
+\begin{frame}{Ein Radarsensor}
+\vspace{-1ex}
+\textbf{Hinter dem Stoßfänger: Abstandsradar für Fahrerassistenz}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.8]
+  % Radarkegel
+  \fill[rot2,opacity=0.7] (2.55,0.55) -- (9.2,1.6) -- (9.2,-0.5) -- cycle;
+  % eigenes Auto (seitlich, schematisch) -- gespiegelt, Front zeigt nach rechts
+  \begin{scope}[shift={(2.6,0)},xscale=-1]
+  \fill[grau1] (0,0) -- (0,0.7) -- (0.6,0.75) -- (1.0,1.25) -- (2.0,1.25) -- (2.5,0.75) -- (2.6,0.35) -- (2.6,0) -- cycle;
+  \fill[white] (1.08,1.15) -- (1.95,1.15) -- (2.3,0.78) -- (0.75,0.78) -- cycle;
+  \fill[black!70] (0.55,0) circle (0.27); \fill[black!70] (2.05,0) circle (0.27);
+  \end{scope}
+  % Sensor
+  \fill[hsbo] (2.5,0.4) rectangle (2.68,0.7);
+  \node[font=\scriptsize\bfseries,hsbo,anchor=south] (rs) at (3.6,1.7) {Radarsensor};
+  \draw[hsbo,thick] (rs.south) -- (2.65,0.72);
+  % vorausfahrendes Auto
+  \begin{scope}[shift={(7.6,0)}]
+  \fill[grau] (0,0) -- (0,0.35) -- (0.1,0.75) -- (0.6,1.25) -- (1.6,1.25) -- (2.0,0.75) -- (2.6,0.7) -- (2.6,0) -- cycle;
+  \fill[black!70] (0.55,0) circle (0.27); \fill[black!70] (2.05,0) circle (0.27);
+  \end{scope}
+  % Messgrößen
+  \draw[{Latex}-{Latex},thick] (2.7,-0.55) -- (7.55,-0.55) node[midway,below,font=\scriptsize] {Abstand, Relativgeschwindigkeit, Winkel};
+  \draw[very thin,black!40] (-0.5,-0.27) -- (10.4,-0.27);
+\end{tikzpicture}
+\end{center}
+
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{itemize}
+  \item Frequenzbereich 24--24,3\,GHz
+  \item Abstandstempomat, \textbf{Notbremsassistent}
+  \item innen: Platine mit hunderten Bauteilen
+\end{itemize}
+\end{column}
+\begin{column}{0.48\textwidth}
+\pause
+\begin{itemize}
+  \item \textbf{sicherheitsrelevant} (ISO 26262)
+  \item Rückverfolgbarkeit ist \textbf{Pflicht} {\footnotesize\color{grau}(IATF 16949)}
+  \item fehlendes Bauteil $\Rightarrow$ Notbremsassistent aus
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+
+% --- Der Sensor: Gehäuse und Platine -------------------------------
+\begin{frame}{Ein Radarsensor}
+\vfill
+\begin{center}
+\includegraphics[width=\textwidth,height=0.75\textheight,keepaspectratio]{graphics/radar_sensor_box.jpg}
+\end{center}
+\vfill
+\end{frame}
+
+\begin{frame}{Ein Radarsensor -- innen}
+\vfill
+\begin{center}
+\includegraphics[width=\textwidth,height=0.75\textheight,keepaspectratio]{graphics/radar_sensor_platine.jpg}
+\end{center}
+\vfill
+\end{frame}
+
+
+% --- Die Ruhrplatine AG --------------------------------------------
+\begin{frame}{Die Ruhrplatine AG}
+\vspace{-1ex}
+\textbf{Wer baut diese Sensoren?} {\footnotesize\color{grau}(fiktives Unternehmen)}
+
+\begin{center}
+\begin{tikzpicture}[
+    werk/.style={rectangle,rounded corners=0.4ex,draw=blau,fill=blau2,thick,
+                 align=center,font=\scriptsize,minimum width=2.1cm,minimum height=0.95cm},
+    zentrale/.style={werk,draw=hsbo,fill=rot2}]
+  \node[zentrale] (bo) at (0,0)      {\textbf{Bochum}\\Zentrale, 4 Linien};
+  \node[werk]     (br) at (2.9,0.9)  {\textbf{Brno}\\8 Linien};
+  \node[werk]     (ti) at (2.9,-0.9) {\textbf{Timi\c{s}oara}\\6 Linien};
+  \node[werk]     (gu) at (-3.4,-0.9){\textbf{Guadalajara}\\6 Linien};
+  \node[werk]     (pe) at (5.9,-0.9) {\textbf{Penang}\\8 Linien};
+  \node[werk]     (su) at (5.9,0.9)  {\textbf{Suzhou}\\8 Linien};
+  \begin{scope}[on background layer]
+  \foreach \w in {br,ti,gu} { \draw[grau1,thick] (bo) -- (\w); }
+  \draw[grau1,thick] (br) -- (su); \draw[grau1,thick] (ti) -- (pe);
+  \end{scope}
+\end{tikzpicture}
+\end{center}
+
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{itemize}
+  \item 6 Werke, \textbf{40 SMD-Linien}
+  \item Radarsensoren für drei Autohersteller
+\end{itemize}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{itemize}
+  \item rund \textbf{80.000 Radar-Platinen pro Tag}
+  \item jede Platine trägt eine eindeutige ID
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+
+% --- Der Auslöser: eine Reklamation --------------------------------
+\begin{frame}{Montag, 8:12 Uhr}
+\vspace{1ex}
+\begin{center}
+\tikz{\node[draw=hsbo,thick,rounded corners=0.6ex,fill=rot2!40,inner sep=2ex,
+            text width=0.8\textwidth,align=left] {
+  \textbf{Reklamation eines Automobilherstellers}\\[1ex]
+  \small 200 Radarsensoren sind im Feldtest ausgefallen --\\
+  der Notbremsassistent meldet \emph{„Sensor gestört“}.\\
+  Ursache: ein fehlender Kondensator auf der Platine.};}
+\end{center}
+
+\pause
+\medskip
+\textbf{Fragen an die Ruhrplatine:}
+\begin{itemize}
+  \item Aus welchem \textbf{Werk}, von welcher \textbf{Linie} kommen die Platinen?
+  \item \textbf{Seit wann} besteht das Problem?
+  \item Welche Platinen sind \textbf{noch betroffen} -- und schon ausgeliefert?
+\end{itemize}
+
+\pause
+\vfill
+\begin{center}
+\large Und: Hätten wir es \alert{während der Produktion} merken können?
+\end{center}
+\vfill
+\end{frame}
+
+
+% --- Hineinzoomen ----------------------------------------------------
+\begin{frame}{Hineinzoomen}
+\vspace{-1ex}
+\begin{center}
+\begin{tikzpicture}[scale=0.85,transform shape,
+    ebene/.style={rectangle,rounded corners=0.6ex,thick,anchor=north west,inner sep=0},
+    lab/.style={font=\scriptsize\bfseries,anchor=north west}]
+  \draw[ebene,draw=grau,fill=grau2!40] (0,0) rectangle (10.5,-5.4);
+  \node[lab] at (0.15,-0.1) {Ruhrplatine AG {\normalfont -- 6 Werke}};
+  \onslide<2->{
+  \draw[ebene,draw=blau,fill=blau2!60] (0.5,-0.6) rectangle (10,-5.0);
+  \node[lab] at (0.65,-0.7) {Werk Bochum {\normalfont -- 4 Linien}};
+  }
+  \onslide<3->{
+  \draw[ebene,draw=hsbo,fill=rot2!60] (1.0,-1.2) rectangle (9.5,-4.6);
+  \node[lab] at (1.15,-1.3) {Linie 3 {\normalfont -- 4 RFID-Reader, 1 Kamera}};
+  \fill[grau2] (1.5,-3.0) rectangle (9.0,-3.5);
+  \foreach \x/\r in {2.2/R1,4.6/R2,6.6/R3,8.3/R4} {
+    \node[circle,draw=hsbo,fill=white,thick,minimum size=0.55cm,font=\tiny\bfseries,inner sep=0] at (\x,-3.25) {\r};
+  }
+  }
+  \onslide<4->{
+  \node[circle,draw=hsbo,ultra thick,minimum size=0.9cm] at (4.6,-3.25) {};
+  \node[font=\scriptsize,hsbo,anchor=north] at (4.6,-3.75) {Station R2};
+  }
+\end{tikzpicture}
+\end{center}
+
+\vspace{-1ex}
+\begin{center}
+\ttfamily\small
+ruhrplatine%
+\onslide<2->{/bochum}%
+\onslide<3->{/linie3}%
+\onslide<4->{/rfid/r2}
+\end{center}
+
+\onslide<4->{
+\kernaussage{Die Hierarchie des Unternehmens ist auch die Struktur seiner Daten.}
+}
+\end{frame}
+
+
+% --- Echte Pick-&-Place-Automaten ---------------------------------
+\begin{frame}{Linie 3: Pick \& Place}
+\vfill
+\begin{center}
+\includegraphics[width=\textwidth,height=0.75\textheight,keepaspectratio]{graphics/pick_place_station.png}
+\end{center}
+\vfill
+\end{frame}
+
+\begin{frame}{Linie 3: Pick \& Place}
+\vfill
+\begin{center}
+\includegraphics[width=\textwidth,height=0.75\textheight,keepaspectratio]{graphics/pick_place_machine.png}
+\end{center}
+\vfill
+\end{frame}
+
+
+% --- Die letzten sieben Wochen -------------------------------------
+\begin{frame}{Die letzten sieben Wochen}
+\vspace{-1ex}
+\begin{center}
+\begin{tikzpicture}[
+    talk/.style={rectangle,rounded corners=0.4ex,draw=grau1,fill=white,
+                 text width=3.1cm,align=left,font=\scriptsize,inner sep=1ex,minimum height=1.05cm},
+    lnk/.style={line width=3pt,grau1,-{Latex[length=2.5mm]}}
+  ]
+
+  % Quellen der Daten
+  \node[font=\footnotesize\bfseries,grau] at (0,3.0) {Daten entstehen};
+  \node[talk] (rob)  at (0,1.9) {\textbf{Smart Robotics}\\Schilberg, Faller (19.10.)};
+  \node[talk] (rfid) at (0,0.5) {\textbf{Funkidentifikation (RFID)}\\Bosselmann (9.11.)};
+
+  % Nutzung der Daten
+  \node[font=\footnotesize\bfseries,grau] at (8.3,3.0) {Daten werden genutzt};
+  \node[talk] (dz)  at (8.3,1.9)  {\textbf{Digitaler Zwilling}\\Kröger (2.11.)};
+  \node[talk] (ki)  at (8.3,0.5)  {\textbf{KI in der Produktion}\\Faller (16.11.)};
+  \node[talk] (cl)  at (8.3,-0.9) {\textbf{Continuous Learning}\\Frochte (23.11.)};
+  \node[talk] (en)  at (8.3,-2.3) {\textbf{Kognitive Energiesysteme}\\Lipphardt (30.11.)};
+
+  % Die Lücke
+  \node[rectangle,rounded corners=0.6ex,draw=grau1,dashed,thick,
+        minimum width=2.6cm,minimum height=4.2cm] (mid) at (4.15,0) {};
+  \node[grau,font=\Huge] at (4.15,0) {?};
+
+  \draw[lnk] (rob.east)  -- (mid.west |- rob.east);
+  \draw[lnk] (rfid.east) -- (mid.west |- rfid.east);
+  \foreach \t in {dz,ki,cl,en} {
+    \draw[lnk] (mid.east |- \t.west) -- (\t.west);
+  }
+
+  % Auflösung
+  \onslide<2->{
+  \node[rectangle,rounded corners=0.6ex,draw=hsbo,fill=rot2!50,thick,
+        minimum width=2.6cm,minimum height=4.2cm,align=center,font=\small] at (4.15,0)
+        {\textbf{Heute:}\\[1ex]Echtzeit-\\daten\\[1ex]\scriptsize\color{hsbo}die Leitung\\\scriptsize\color{hsbo}dazwischen};
+  }
+\end{tikzpicture}
+\end{center}
+\end{frame}
+
+
+% --- Fahrplan ------------------------------------------------------
+\begin{frame}{Fahrplan für heute}
+\vspace{1ex}
+\begin{enumerate}
+  \setlength{\itemsep}{1.5ex}
+  \item \textbf{Was heißt Echtzeit?} \\ {\footnotesize\color{grau} Zwei Disziplinen, zwei Bedeutungen}
+  \item \textbf{Die Linie und ihre Ereignisse} \\ {\footnotesize\color{grau} RFID, MQTT, Topics}
+  \item \textbf{Speichern und Sehen} \\ {\footnotesize\color{grau} Zeitreihen-Datenbank, Dashboard}
+  \item \textbf{Rechnen auf dem Strom} \\ {\footnotesize\color{grau} Zustand, Fenster, Zeit, Skalierung}
+  \item \textbf{Von Daten zu Entscheidungen} \\ {\footnotesize\color{grau} Zurück zur Reklamation, Drift, Zwilling}
+\end{enumerate}
+
+\vfill
+\begin{center}
+\footnotesize Rahmen: \textbf{\color{blau}Ruhrplatine AG} \quad Im Detail: \textbf{\color{blau}Linie 3 in LEGO}
+\end{center}
+\end{frame}

@@ -1,0 +1,166 @@
+
+\begin{frame}{\ }
+\vspace{-2ex}
+\includegraphics[scale=0.22]{graphics/akis_people.png}
+
+\begin{tikzpicture}[overlay,shift={(2.5,7)}]
+\fill[draw=white,fill=white] (-2,.8) rectangle (8,-1);
+\node[anchor=east,scale=2.1] at (0.1,0) {
+	\color{rot}\textbf{AKIS}
+};
+\node[anchor=west,scale=0.84,align=left] at (0,0) {
+	Interdisziplinäres Institut für {\color{rot}a}ngewandte {\color{rot}k}ünstliche\\
+	{\color{rot}I}ntelligenz und Data {\color{rot}S}cience in der Ruhr Region
+};
+\end{tikzpicture}
+\end{frame}
+
+
+
+\begin{frame}{AKIS}
+
+\begin{center}
+\newcommand{\fbwidth}{2.4cm}
+\newcommand{\fbheight}{1.25cm}
+\newcommand{\fbspacing}{2.5cm} % Abstand zwischen den Kästchen
+\tikzstyle{fb}=[scale=0.85,align=center,anchor=north,rectangle,draw=rot,minimum width=\fbwidth,minimum height=\fbheight]
+\tikzstyle{goal}=[fill=rot,text=white,rounded corners,inner sep=1ex,align=center,anchor=north,minimum width=2.4cm,minimum height=1.25cm]
+\tikzset{arw/.style={>={Triangle[length=3mm,width=5mm]},line width=2mm,draw=gray}}
+\begin{tikzpicture}[font=\sffamily,scale=0.75,transform shape]
+
+\node[rectangle,draw=rot,rounded corners,minimum width=10cm,minimum height=1.5cm] (A) at (0,0) {
+	AKIS
+};
+\node at (-2,0) {
+	\includegraphics[scale=0.08]{slides/graphics/akis_head.pdf}
+};
+\node at (1,0) {
+	\includegraphics[scale=0.18]{slides/graphics/akis_title.png}
+};
+
+\node[goal] (GKI) at (-4.5,3.25) {Interdisziplinäre\\ Forschung};
+
+\node[goal] (GDL) at (-1.5,3.25) {Lehre, u.a.\\ Data Literacy};
+
+\node[goal] (GRC) at (1.5,3.25) {Ressourcen,\\Computing};
+
+\node[goal] (GPUB) at (4.5,3.25) {Wissens-\\ kommunikation};
+
+\node[fb] (FBU) at (-2*\fbspacing,-1.5) {Bau- \& Umwelt-\\ ingenieurwesen};
+
+\node[fb] (FBG) at (-\fbspacing,-1.5) {Geodäsie};
+
+\node[fb] (FBE) at (0,-1.5) {Elektrotechnik\\ \& Informatik};
+
+\node[fb] (FBM) at (\fbspacing,-1.5) {Mechatronik \&\\Maschinenbau};
+
+\node[fb] (FBW) at (2*\fbspacing,-1.5) {Wirtschaft};
+
+\draw[arw,<->,draw=grau2] (-3*2cm,-1.1) -- (3*2cm,-1.1);
+
+\draw[arw,->,draw=blau1,shorten >=1ex] (-4.5,1) -- (GKI.south);
+\draw[arw,->,draw=blau1,shorten >=1ex] (-1.5,1) -- (GDL.south);
+\draw[arw,->,draw=blau1,shorten >=1ex] (1.5,1) -- (GRC.south);
+\draw[arw,->,draw=blau1,shorten >=1ex] (4.5,1) -- (GPUB.south);
+
+\end{tikzpicture}
+\end{center}
+
+\end{frame}
+
+
+
+\begin{frame}{AKIS}
+\begin{tikzpicture}[overlay,shift={(2.5,0.3)}]
+\fill[draw=white,fill=white] (-2,.8) rectangle (8,-1);
+\node[anchor=east,scale=2.1] at (0.1,0) {
+	\color{rot}\textbf{AKIS}
+};
+\node[anchor=west,scale=0.84,align=left] at (0,0) {
+	Interdisziplinäres Institut für {\color{rot}a}ngewandte {\color{rot}k}ünstliche\\
+	{\color{rot}I}ntelligenz und Data {\color{rot}S}cience in der Ruhr Region
+};
+\node at (8,-2) {
+    \includegraphics[scale=0.1]{slides/graphics/akis_head.pdf} 
+};
+\end{tikzpicture}
+
+% \textbf{AKIS - Interdisziplinäres Institut für}\\
+% \textbf{angewandte KI und Data Science}
+% \begin{tikzpicture}[overlay]
+% \node at (4.5,0.25) {
+%     \includegraphics[scale=0.1]{slides/graphics/akis_head.pdf} 
+% };
+% \end{tikzpicture}
+% \medskip
+\vspace{.75cm}
+\footnotesize{
+\begin{itemize}
+	\item ``virtuelles'' Institut an der Hochschule Bochum
+	\item gegründet 2020, Beteiligung fast aller (5/6) Fachbereiche
+	\item Bündelung von KI Anwendungen, Forschungsanträgen\\und Initiativen an der HS Bochum
+	\item Weitreichende Vernetzung in den Regionen
+	\item Betrieb KI Cluster für Forschung und Lehre
+	\item Entwicklung von Lehr-Materialien zu Data Science / KI
+\end{itemize}
+}
+
+\begin{center}
+\color{blau}\url{https://www.hochschule-bochum.de/akis}
+\end{center}
+
+\end{frame}
+
+
+% \begin{frame}{AKIS Interdisziplinär}
+
+% \textbf{AKIS - Interdisziplinarität als Basis}
+% \medskip
+
+% \newcommand{\fbwidth}{2.25cm}
+% \newcommand{\fbheight}{1.1cm}
+% \newcommand{\fbspacing}{2.35cm} % Abstand zwischen den Kästchen
+% \begin{center}
+% \tikzstyle{fb}=[scale=0.85,align=center,anchor=north,rectangle,draw=rot,minimum width=\fbwidth,minimum height=\fbheight]
+% \tikzstyle{goal}=[fill=rot,text=white,rounded corners,inner sep=1ex,align=center,anchor=north,minimum width=2.4cm,minimum height=1.25cm]
+% \tikzset{arw/.style={>={Triangle[length=3mm,width=5mm]},line width=2mm,draw=gray}}
+% \begin{tikzpicture}[font=\sffamily,scale=0.9,transform shape]
+
+% \node[rectangle,draw=rot,rounded corners,minimum width=10cm,minimum height=1.5cm] (A) at (0,0) {
+% 	AKIS
+% };
+% \node at (-2,0) {
+% 	\includegraphics[scale=0.08]{slides/graphics/akis_head.pdf}
+% };
+% \node at (1,0) {
+% 	\includegraphics[scale=0.18]{slides/graphics/akis_title.png}
+% };
+
+% \node[goal] (GKI) at (-4.5,3.25) {\footnotesize Interdisziplinäre\\ \footnotesize Forschung};
+
+% \node[goal] (GDL) at (-1.5,3.25) {\footnotesize Lehre, u.a.\\ \footnotesize Data Literacy};
+
+% \node[goal] (GRC) at (1.5,3.25) {\footnotesize Resourcen,\\\footnotesize Computing};
+
+% \node[goal] (GPUB) at (4.5,3.25) {\footnotesize Wissens-\\ \footnotesize kommunikation};
+
+% \node[fb] (FBU) at (-2*\fbspacing,-1.5) {\footnotesize Bau- \& Umwelt-\\ \footnotesize ingenieurwesen};
+
+% \node[fb] (FBG) at (-\fbspacing,-1.5) {\footnotesize Geodäsie};
+
+% \node[fb] (FBE) at (0,-1.5) {\footnotesize Elektrotechnik\\ \& \footnotesize Informatik};
+
+% \node[fb] (FBM) at (\fbspacing,-1.5) {\footnotesize Mechatronik\\ \& \footnotesize Maschinenbau};
+
+% \node[fb] (FBW) at (2*\fbspacing,-1.5) {\footnotesize Wirtschaft};
+
+% \draw[arw,<->,draw=grau2] (-3*2cm,-1.1) -- (3*2cm,-1.1);
+
+% \draw[arw,->,draw=blau1,shorten >=1ex] (-4.5,1) -- (GKI.south);
+% \draw[arw,->,draw=blau1,shorten >=1ex] (-1.5,1) -- (GDL.south);
+% \draw[arw,->,draw=blau1,shorten >=1ex] (1.5,1) -- (GRC.south);
+% \draw[arw,->,draw=blau1,shorten >=1ex] (4.5,1) -- (GPUB.south);
+
+% \end{tikzpicture}
+% \end{center}
+% \end{frame}

@@ -1,0 +1,23 @@
+# System
+.DS_Store
+.ipynb_checkpoints/
+__pycache__/
+*.pyc
+.venv/
+
+# LaTeX-Hilfsdateien und gebaute Foliensätze
+*.aux
+*.fdb_latexmk
+*.fls
+*.log
+*.nav
+*.out
+*.snm
+*.toc
+*.vrb
+*.synctex.gz
+/folien/*.pdf
+
+# Simulationsumgebung: Zugangsdaten und erzeugte Daten
+docker/.env
+docker/daten/

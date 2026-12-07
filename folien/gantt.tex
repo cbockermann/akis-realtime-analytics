@@ -1,0 +1,19 @@
+\documentclass[german,a4,12pt]{standalone}
+
+\usepackage{tikz}
+\usepackage{xcolor}
+
+\definecolor{m1}{RGB}{186,137,138}
+\definecolor{m2}{RGB}{136,167,178}
+\definecolor{m3}{RGB}{184,147,177}
+
+\begin{document}
+
+\begin{tikzpicture}
+\input{gantt_chart}
+
+\node[rotate=90] at (-1.35,{0.5*-6.875}) {\color{m1}\textsf{Modul 1}};
+\node[rotate=90] at (-1.25,{0.5*(-13.175 - 6.875)}) {\color{m2}\textsf{Modul 2}};
+\node[rotate=90] at (-1.25,{0.5*( (-13.175 - (24*0.7) ) )}) {\color{m3}\textsf{Modul 3}};
+\end{tikzpicture}
+\end{document}

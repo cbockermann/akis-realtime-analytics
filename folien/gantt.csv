@@ -1,0 +1,21 @@
+ap;month;ms;text
+1;3;1.1;Konzept,nl Veranstaltungsplan
+1;12;1.2;Eröffnung Forschungsraum
+1;27;1.3;Bericht Evaluation
+1;36;1.4;Verstetigungskonzept
+1;48;1.5;Projektabschluss
+2;9;2.1;Raumkonzept
+2;12;2.2;Soft Launch
+2;27;2.3;Zwischenevaluierung
+2;48;2.4;Finale Evaluierung
+3;6;3.1;Konzept Produktions\-modell,nl Aufbau Energiemessung
+3;18;3.2;Prototyp Modellproduktion
+3;30;3.3;Abschluss Datenanalyse
+3;48;3.4;Abschluss mit AP4
+4;18;4.1;Prototyp CL auf Simulationen
+4;36;4.2;Prototyp CL auf CoBot
+4;48;4.3;Abschluss mit AP3
+5;6;5.1;Konzept Qualifizierungsstrasse
+5;12;5.2;Begin Veranstaltungen
+5;27;5.3;Zwischenevaluierung
+5;48;5.4;Abschluss\-evaluierung,Publ.

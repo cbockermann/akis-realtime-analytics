@@ -1,0 +1,193 @@
+%%
+%% Block 2 -- Die Linie und ihre Ereignisse (ca. 12 min)
+%%
+\section{Die Linie und ihre Ereignisse}
+\begin{frame}{}
+\sectionpage
+\end{frame}
+
+
+% --- Vorbild: SMD-Fertigung ----------------------------------------
+\begin{frame}{SMD-Bestückung}
+\vspace{-1ex}
+\textbf{Bestückung von Leiterplatten}
+\smallskip
+\begin{center}
+\begin{tikzpicture}[
+    st/.style={rectangle,rounded corners=0.4ex,draw=blau,fill=blau2,thick,
+               minimum width=2.2cm,minimum height=1cm,align=center,font=\scriptsize},
+    aus/.style={draw=grau1,fill=grau2!50,text=grau1},  % in LEGO (noch) nicht vorhanden
+    lnk/.style={line width=2pt,grau1,-{Latex[length=2mm]}}]
+  \node[st,aus] (a) at (0,0)   {Lotpaste\\drucken};
+  \node[st] (b) at (2.8,0) {Pick \& Place\\(Bestückung)};
+  \node[st,aus] (c) at (5.6,0) {Reflow-\\Ofen};
+  \node[st] (d) at (8.4,0) {AOI\\(optische Prüfung)};
+  \draw[lnk] (a) -- (b); \draw[lnk] (b) -- (c); \draw[lnk] (c) -- (d);
+\end{tikzpicture}
+\end{center}
+
+\begin{itemize}
+  \item Bestückungsautomaten setzen \textbf{zehntausende Bauteile pro Stunde}
+  \item Automatische optische Inspektion (AOI) prüft jede Platine
+  \item Jede Platine trägt eine \textbf{eindeutige ID} (Barcode, RFID)
+  \item[$\Rightarrow$] Rückverfolgbarkeit: \emph{Welche Platine war wann an welcher Station?}
+\end{itemize}
+
+\kernaussage{Eine Linie erzeugt laufend Ereignisse -- pro Platine, pro Station.}
+\end{frame}
+
+
+% --- Die Linie im Raum ---------------------------------------------
+\begin{frame}{Nachgebaut in LEGO}
+\vspace{-1ex}
+\begin{center}
+\platzhalter{10}{3.8}{Gesamtansicht der LEGO-Linie (läuft live im Raum)}
+\end{center}
+
+\vfill
+\begin{center}
+\normalsize Hier werden Radar-Platinen bestückt -- LEGO-Steine statt Bauteile.\\[1ex]
+Woher wissen wir, dass auf dieser Linie \alert{gerade} etwas schiefgeht --\\[0.5ex]
+und nicht erst, wenn der Kunde anruft?
+\end{center}
+\vfill
+\end{frame}
+
+
+% --- Unser Nachbau -------------------------------------------------
+\begin{frame}{Linie 3 in LEGO}
+\vspace{-1ex}
+\begin{center}
+\platzhalter{10}{3.2}{LEGO-Linie mit Förderband, Bestückung und Kamera (von oben)}
+\end{center}
+
+\begin{center}
+\begin{tikzpicture}[
+    rd/.style={circle,draw=hsbo,fill=rot2,thick,minimum size=0.6cm,font=\scriptsize\bfseries,inner sep=0},
+    st/.style={rectangle,draw=blau,fill=blau2,rounded corners=0.3ex,font=\scriptsize,align=center,minimum height=0.6cm}]
+  % Förderband
+  \fill[grau2] (0,0) rectangle (10,0.5);
+  \foreach \x in {0.25,0.75,...,9.75} { \draw[grau1] (\x,0) -- (\x,0.5); }
+  \draw[-{Latex},thick,grau] (0.2,-0.3) -- (9.8,-0.3) node[midway,below,font=\scriptsize] {Förderband};
+
+  % Stationen
+  \node[st] at (3.6,1.25) {Bestückung};
+  \node[st] at (8.4,1.25) {Kamera};
+
+  % RFID-Reader
+  \node[rd] (r1) at (1.2,0.25) {R1};
+  \node[rd] (r2) at (4.8,0.25) {R2};
+  \node[rd] (r3) at (7.2,0.25) {R3};
+  \node[rd] (r4) at (9.4,0.25) {R4};
+
+  \node[font=\scriptsize,anchor=south] at (r1.north) {Einlauf};
+  \node[font=\scriptsize,anchor=south] at (r4.north) {};
+\end{tikzpicture}
+
+\end{center}
+\end{frame}
+
+
+% --- Ein Ereignis --------------------------------------------------
+\begin{frame}[fragile]{Ein Ereignis}
+\textbf{Ein RFID-Reader liest eine Platine}
+
+\begin{plaincode}[basicstyle=\ttfamily\scriptsize]
+{"time": 1796663112, "uuid": "04A3F2B1", "station_id": "r2"}
+\end{plaincode}
+
+\begin{itemize}
+  \item \textbf{wer?} \;Platine (Tag-ID)
+  \quad \textbf{wo?} \;Reader / Station
+  \quad \textbf{wann?} \;Zeitstempel
+\end{itemize}
+
+\pause
+\medskip
+\textbf{\ldots{} und danach das nächste, und das nächste:}
+\begin{plaincode}[basicstyle=\ttfamily\scriptsize]
+{"time": 1796663112, "uuid": "04A3F2B1", "station_id": "r2"}
+{"time": 1796663113, "uuid": "04A3F2C7", "station_id": "r1"}
+{"time": 1796663116, "uuid": "04A3F2B1", "station_id": "r3"}
+{"time": 1796663117, "uuid": "04A3F2A9", "station_id": "r4"}
+...
+\end{plaincode}
+
+\kernaussage{Keine Tabelle, sondern ein \emph{endloser Strom} von Ereignissen.}
+\end{frame}
+
+
+% --- MQTT ----------------------------------------------------------
+\begin{frame}{MQTT}
+\vspace{-1ex}
+\textbf{MQTT -- {\color{blau}Message Queuing Telemetry Transport}}
+
+\begin{itemize}
+	\item \emph{leichtgewichtiges} Protokoll, ursprünglich für Telemetrie (1999)
+	\item Publish/Subscribe: Sender und Empfänger kennen sich nicht
+	\item Ein \textbf{Broker} verteilt Nachrichten über \textbf{Topics}
+	\item Standard in IoT und Industrie (Sensoren, Steuerungen, Gateways)
+\end{itemize}
+\begin{center}
+\includegraphics[scale=0.28]{slides/graphics/mqtt-pub-sub.png}
+\end{center}
+\end{frame}
+
+
+% --- Topic-Struktur ------------------------------------------------
+\begin{frame}[fragile]{Topics strukturieren}
+\vspace{-1ex}
+\textbf{Topics von Linie 3}
+\begin{plaincode}[basicstyle=\ttfamily\scriptsize]
+ruhrplatine/bochum/linie3/rfid/r1   ...   ruhrplatine/bochum/linie3/rfid/r4
+ruhrplatine/bochum/linie3/kamera/ergebnis
+ruhrplatine/bochum/linie3/kpi/...
+\end{plaincode}
+
+\textbf{Abonnieren mit Wildcards}
+\smallskip
+
+{\footnotesize
+\begin{tabular}{@{}ll@{}}
+\ttfamily ruhrplatine/bochum/linie3/rfid/+ & alle Reader von Linie 3 \\
+\ttfamily ruhrplatine/+/+/kamera/\# & alle Kameras aller Werke \\
+\ttfamily ruhrplatine/brno/\# & alles aus Brno
+\end{tabular}
+}
+
+\pause
+\medskip
+\textbf{Unified Namespace}
+\begin{itemize}
+  \item Alle Daten des Unternehmens in \emph{einer} Hierarchie:
+        {\ttfamily\footnotesize Unternehmen / Werk / Linie / Station / Signal}
+  \item Neue Anwendungen abonnieren einfach -- ohne neue Schnittstelle
+\end{itemize}
+
+\kernaussage{Die Topic-Struktur ist schon die halbe Architektur.}
+\end{frame}
+
+
+% --- Live: mithören ------------------------------------------------
+\begin{frame}[fragile]{\live Wir hören mit}
+\textbf{Auf der Kommandozeile}
+\begin{plaincode}[basicstyle=\ttfamily\scriptsize]
+mosquitto_sub -h <broker> -t 'ruhrplatine/bochum/#' -v
+\end{plaincode}
+\offen{Broker-Adresse im Seminarraum}
+
+\textbf{In Python} {\footnotesize(paho-mqtt)}
+\begin{python}
+import paho.mqtt.client as mqtt
+
+def on_message(client, userdata, msg):
+    print(msg.topic, msg.payload.decode())
+
+api = mqtt.CallbackAPIVersion.VERSION2
+client = mqtt.Client(api)
+client.on_message = on_message
+client.connect("<broker>")
+client.subscribe("ruhrplatine/bochum/linie3/rfid/+")
+client.loop_forever()
+\end{python}
+\end{frame}

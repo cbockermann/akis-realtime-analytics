@@ -1,0 +1,89 @@
+\section{Beispiel: LEGO Fabrik}
+
+\begin{frame}{}
+\sectionpage
+\end{frame}
+
+\begin{frame}[fragile]{LEGO Fabrik}
+\vspace{-2ex}
+
+\begin{tikzpicture}
+
+\node[rectangle,draw=black!80] (CAM) at (0,-1.25) {Kamera};
+\draw[ultra thick,black!20,->] (CAM.south) -- (0,-3) -- (2,-3);
+
+\node[align=center,scale=0.75] at (0,-4) {
+	Topic:\\ {\ttfamily akis/lego/camera}
+};
+
+\node[scale=0.75] at (3,-2) {\alert{https://mqtt.hsbo.de}};
+\node[rectangle,thick,inner sep=2ex,rounded corners=0.25ex,draw=black!40] at (3,-3) {\textbf{MQTT}};
+
+\node[scale=0.75] at (3,-4) {Broker};
+
+\draw[ultra thick,black!20,->] (4,-3) -- (7.25,-3);
+\node (D) at (8,-3) {
+	\includegraphics[scale=1]{graphics/database.pdf}
+};
+\node[scale=0.75] at (8.1,-4) {
+	Datenbank
+};
+\node[scale=0.75] at (8,-4.5) {\alert{https://influxdb.hsbo.de}};
+
+\node[rectangle,draw=black!40,fill=white,scale=0.75] at (5.625,-3) {Writer};
+
+\node[align=left,scale=0.75] (G) at (8,-.5) {
+	\includegraphics[scale=0.125]{graphics/grafana-screenshot.png}
+};
+\node[scale=0.75] at (8,.5) {\alert{https://grafana.hsbo.de}};
+\draw[ultra thick,black!20,<->] (G) -- (D);
+
+\end{tikzpicture}
+
+\medskip
+\begin{itemize}
+	\item Kamera liefert R/G/B Wert + Intensität (JSON-Format): \\*[1ex]
+\begin{center}
+\footnotesize{\ttfamily \{ '\_r':9, '\_g':8, '\_b':4, '\_i': 24 \}}
+\end{center}
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Streaming Data}
+\vspace{-2ex}
+\textbf{Broker: {\color{blau}\ttfamily https://mqtt.hsbo.de}}
+
+\begin{center}
+\includegraphics[scale=0.3]{graphics/mqtt-hsbo-de-topics.png}
+\end{center}
+
+\begin{center}
+{\footnotesize Benutzername: {\ttfamily akis}\ \ Kennwort: {\ttfamily summerschool2023}}
+\end{center}
+
+\end{frame}
+
+
+\begin{frame}[fragile]{Streaming Data}
+\vspace{-2ex}
+\textbf{Datenstrom der LEGO Fabrik}
+
+\begin{python}
+#...
+
+def on_message(client, userdata, msg):
+    topic = msg.topic
+    body = msg.payload.decode()
+
+    print(f"Received '{body}'")
+    print(f"  from topic {topic}")
+
+client = connect_mqtt()
+client.subscribe("akis/lego/camera")
+client.on_message = on_message
+
+client.loop_forever()
+\end{python}
+
+\end{frame}

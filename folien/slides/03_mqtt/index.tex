@@ -1,0 +1,43 @@
+\section{Groundwork: Data Streaming mit MQTT}
+
+\begin{frame}{}
+\sectionpage
+\end{frame}
+
+\begin{frame}{Zeitreihendaten}
+\textbf{Kontinuierliche Datenströme}
+
+\begin{itemize}
+	\item Viele Sensoren liefern kontinuierliche Meßwerte
+	\item Zeitreihe = Sammlung gleich strukturierter Meßwerte 
+\end{itemize}
+
+\bigskip
+\pause
+
+\textbf{Messaging Systeme als Grundlage}
+
+\begin{itemize}
+	\item Systeme kommunizieren über Nachrichten
+	\item Nachrichten werden über Kanäle (topic) geschickt
+	\item Systeme können Kanäle abbonieren
+\end{itemize}
+
+\end{frame}
+
+\input{slides/03_mqtt/01_visitor_example}
+
+
+\begin{frame}{MQTT Broker}
+\vspace{-2ex}
+\textbf{Broker: {\color{blau}\ttfamily https://mqtt.hsbo.de}}
+
+\begin{center}
+\includegraphics[scale=0.3]{graphics/mqtt-hsbo-de-topics.png}
+\end{center}
+
+\begin{center}
+{\footnotesize Benutzername: {\ttfamily akis}\ \ Kennwort: {\ttfamily summerschool2023}}
+\end{center}
+
+\end{frame}

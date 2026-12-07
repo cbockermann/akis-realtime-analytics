@@ -1,0 +1,209 @@
+\section{Mehr schneller! (Velocity)}
+
+\begin{frame}{}
+\sectionpage
+\end{frame}
+
+
+\begin{frame}{Mehr schneller!}
+\textbf{Lebensdauer von Informationen}
+
+\begin{center}
+\begin{tikzpicture}
+\node at (0,0) {
+	\includegraphics{slides/X_BigData/graphics/earthquake-tweet.png}
+};
+\end{tikzpicture}
+\end{center}
+
+\end{frame}
+
+\begin{frame}{Mehr schneller!}
+\textbf{Lebensdauer von Informationen}
+
+\begin{center}
+\begin{tikzpicture}
+
+\node[rectangle,inner sep=0pt,draw=grau2] at (0,1){
+	\includegraphics[scale=0.05]{slides/X_BigData/graphics/earthquake-wikipedia.png}
+};
+\node[minimum width=1.75cm,minimum height=0.55cm,fill=gruen!40] at (0,0) {\scriptsize static web};
+
+\node[rectangle,inner sep=0pt,draw=grau2] at (3.5,1){
+	\includegraphics[scale=0.05]{slides/X_BigData/graphics/earthquake-blog.png}
+};
+\node[minimum width=1.75cm,minimum height=0.55cm,fill=gruen!40] at (3.5,0) {\scriptsize blogs};
+
+\node[rectangle,inner sep=0pt,draw=grau2] at (7,1){
+	\includegraphics[scale=0.25]{slides/X_BigData/graphics/earthquake-tweet.png}
+};
+\node[minimum width=1.75cm,minimum height=0.55cm,fill=gruen!40] at (7,0) {\scriptsize{status}};
+
+\draw[line width=4pt,grau2,->,>=triangle 45] (-2,-1) -- (9.5,-1);
+
+
+\onslide<2->{
+	\draw[|-|] (-1,-0.5) -- (1,-0.5);
+	\draw[|-|] (3,-0.5) -- (4,-0.5);
+	\draw[|-|] (6.875,-0.5) -- (7.125,-0.5);
+}
+
+\onslide<3->{
+\node[rectangle,inner sep=0pt] at (0,-2){
+	\includegraphics[scale=0.1]{slides/X_BigData/graphics/google1.png}
+};
+\node at (0,-3) {
+	\color{blau}\textbf{Map-Reduce}
+};
+}
+
+\onslide<4->{
+\node[rectangle,inner sep=0pt] at (3.5,-2){
+	\includegraphics[scale=0.1]{slides/X_BigData/graphics/google2.png}
+};
+\node at (3.5,-3) {
+	\color{blau}\textbf{Caffeine}
+};
+\node[scale=0.75] at (3.5,-1) {
+	\textbf{2008}
+};
+}
+
+\onslide<5->{
+\node[rectangle,inner sep=0pt] at (7,-2){
+	\includegraphics[scale=0.1]{slides/X_BigData/graphics/google3.png}
+};
+\node at (7,-3) {
+	\color{blau}\textbf{MillWheel}
+};
+\node[scale=0.75] at (7,-1) {
+	\textbf{2013}
+};
+}
+
+\end{tikzpicture}
+\end{center}
+
+\end{frame}
+
+
+\begin{frame}{Big Data Streams}
+\textbf{Verarbeitung in Near-Time}
+
+\begin{itemize}
+	\item Map-Reduce funktioniert gut, ist aber träge
+	\item Abfragen/Ausführung dauert lange
+\end{itemize}
+
+\medskip
+
+\textbf{Wie funktionieren dann z.B. Trends?}
+
+\begin{itemize}
+	\item Big Data Verarbeitung in Echtzeit/Neartime
+	\item Ähnliche Prinzipien: Verteilte Berechnungen
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Twitter Trends}
+\textbf{Twitter: >500k Tweets pro Minute}
+
+\begin{center}
+\includegraphics[scale=0.52]{slides/X_BigData/graphics/twitter-trends.png}
+\end{center}
+\end{frame}
+
+
+\begin{frame}{Twitter Trends}
+\textbf{Twitter Trends: Top-k Anfragen}
+\smallskip
+
+\begin{center}
+Finde die $k$ häufigsten Hashtags!
+\end{center}
+
+\bigskip
+\pause
+
+\textbf{Einfacher Ansatz:}
+\begin{itemize}
+	\item 4-Byte Zähler pro Hashtag
+	\item Führt zu 1.8 GB Speicherverbrauch für 1-6 stellige Hashtags
+\end{itemize}
+
+\pause
+\begin{center}
+\textbf{Auch hier: {\color{blau}Das funktioniert nur verteilt!} (Scale-Out)}
+\end{center}
+\end{frame}
+
+
+\begin{frame}{Twitter Trends}
+\textbf{Frage:}
+\begin{center}
+Wie können wir die Daten so aufteilen, dass sie zählbar bleiben?
+\end{center}
+
+\begin{center}
+\begin{tikzpicture}
+\tikzstyle{lnk}=[thick,grau]
+\draw[line width=8pt,grau] (-1.5,0) -- (.6,0);
+\node at (-1,0.5) {\color{blau}\textbf{Tweets}};
+
+\onslide<2->{
+\node[circle,minimum height=0.75cm,fill=blau2,draw=blau,thick] (w1) at (2,0.5) {};
+\node[circle,minimum height=0.75cm,fill=blau2,draw=blau,thick] (w2) at (2,-0.5) {};
+\node[circle,minimum height=0.75cm,fill=blau2,draw=blau,thick] (w3) at (2,1.5) {};
+\node[circle,minimum height=0.75cm,fill=blau2,draw=blau,thick] (w4) at (2,-1.5) {};
+
+\draw[line width=3pt,grau,->] (0.5,0) -- (w1);
+\draw[line width=3pt,grau,->] (0.5,0) -- (w2);
+\draw[line width=3pt,grau,->] (0.5,0) -- (w3);
+\draw[line width=3pt,grau,->] (0.5,0) -- (w4);
+}
+
+\onslide<3->{
+\node[circle,minimum height=0.75cm,fill=blau2,draw=blau,thick] (a) at (4,2) {\ttfamily \#a};
+\node[circle,minimum height=0.75cm,fill=blau2,draw=blau,thick] (b) at (4,1) {\ttfamily \#b};
+\node[circle,minimum height=0.75cm,fill=blau2,draw=blau,thick] (c) at (4,0) {\ttfamily \#c};
+
+\node[circle,minimum height=0.75cm,fill=blau2,draw=blau,thick] (z) at (4,-2) {\ttfamily \#z};
+
+\draw[lnk] (w1) -- (a);
+\draw[lnk] (w2) -- (a);
+\draw[lnk] (w3) -- (a);
+\draw[lnk] (w4) -- (a);
+\draw[lnk] (w1) -- (b);
+\draw[lnk] (w2) -- (b);
+\draw[lnk] (w3) -- (b);
+\draw[lnk] (w4) -- (b);
+\draw[lnk] (w1) -- (c);
+\draw[lnk] (w2) -- (c);
+\draw[lnk] (w3) -- (c);
+\draw[lnk] (w4) -- (c);
+\draw[lnk] (w1) -- (z);
+\draw[lnk] (w2) -- (z);
+\draw[lnk] (w3) -- (z);
+\draw[lnk] (w4) -- (z);
+}
+
+\onslide<4->{
+\draw[lnk,->,line width=2pt] (a) -- (7,2);
+\draw[lnk,->,line width=2pt] (b) -- (7,1);
+\draw[lnk,->,line width=2pt] (c) -- (7,0);
+\draw[lnk,->,line width=2pt] (z) -- (7,-2);
+
+\draw (7.25,2.25) rectangle (8.25,-2.25);
+
+\node[scale=0.5,anchor=west,align=left,draw=grau,fill=white] at (4.75,2) {
+	\#analytics: 143293\\
+	\#airbnb: 22813\\
+	\#allesGute: 83234\\
+	\#...
+};
+}
+\end{tikzpicture}
+\end{center}
+
+\end{frame}

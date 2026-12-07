@@ -1,0 +1,53 @@
+\documentclass{standalone}
+
+\usepackage{tikz}
+\usetikzlibrary{arrows}
+
+\usepackage[sfdefault]{FiraSans} %% option 'sfdefault' activates Fira Sans as the default text font
+\usepackage[T1]{fontenc}
+\renewcommand*\oldstylenums[1]{{\firaoldstyle #1}}
+
+
+
+\definecolor{blue0}{RGB}{102,179,255}
+\definecolor{blue1}{RGB}{204,230,255}
+\definecolor{blue2}{RGB}{77,136,255}
+\definecolor{ce6f7ff}{RGB}{230,247,255}
+\definecolor{hsbo}{RGB}{210,42,33}
+
+
+\begin{document}
+
+\begin{tikzpicture}
+
+\begin{scope}
+
+\clip (0,0) rectangle (12,10);
+\fill[blue2!80] (0,0) circle (11cm);
+\fill[blue0!80] (0,0) circle(9cm);
+\fill[blue1] (0,0) circle(7cm);
+\fill[black!30] (0,0) circle(5cm);
+\fill[black!20] (0,0) circle(3cm);
+\draw[white,ultra thick] (0,0) circle (9cm);
+\draw[white,ultra thick] (0,0) circle (7cm);
+\draw[white,ultra thick] (0,0) circle (5cm);
+\draw[white,ultra thick] (0,0) circle (3cm);
+\end{scope}
+
+%\fill[fill=blue,draw=blue] (0,0) -- (8,8) -- (8,0);
+%\fill[fill=blue!80,draw=blue!80] (0,0) -- (6,6) -- (6,0);
+%\fill[fill=blue!60,draw=blue!60] (0,0) -- (4,4) -- (4,0);
+%\fill[fill=blue!30,draw=blue!30] (0,0) -- (2,2) -- (2,0);
+
+\node[minimum width=2.75cm, text width=1.5cm, minimum height=1cm, rectangle, rounded corners=1ex,fill=black!40,draw=black!70,very thick] at (1,2) {\footnotesize{Descriptive}};
+\node at (3,4) {Diagnostic};
+\node at (5,6) {Predictive};
+\node at (7,8) {Prescriptive};
+
+\draw[->,>=triangle 45, ultra thick, black!70] (0,-0.25) -- (0, 11);
+\draw[->,>=triangle 45, ultra thick, black!70] (-0.25,0) -- (12,0);
+
+\node[rotate=90] at (-0.5,4) {\color{black!70}\textsf{Business Value}};
+\node at (5,-0.5) {\color{black!70}\textsf{Komplexität}};
+\end{tikzpicture}
+\end{document}

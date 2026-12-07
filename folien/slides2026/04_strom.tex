@@ -1,0 +1,501 @@
+%%
+%% Block 4 -- Rechnen auf dem Strom (ca. 28 min) -- Kern des Vortrags
+%%
+\section{Rechnen auf dem Strom}
+\begin{frame}{}
+\sectionpage
+\end{frame}
+
+
+% --- Vom Speichern zum Rechnen -------------------------------------
+\begin{frame}{Vom Speichern zum Rechnen}
+\vspace{-1ex}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\textbf{Datenbank}
+\begin{center}
+\begin{tikzpicture}
+  \node (D) at (0,0) {\includegraphics[scale=0.8]{graphics/database.pdf}};
+  \node[rectangle,draw=blau,fill=blau2,font=\scriptsize] (Q) at (-2.1,0) {Anfrage};
+  \draw[ultra thick,blau,-{Latex}] (Q) -- (D);
+  \foreach \y in {-0.25,0,0.25} { \fill[grau] (0.9,\y) circle (0.06); }
+\end{tikzpicture}
+\end{center}
+\begin{itemize}
+  \item Daten \textbf{ruhen}
+  \item Anfrage \textbf{bewegt sich} zu den Daten
+  \item Antwort: \emph{wie es war}
+\end{itemize}
+\end{column}
+\pause
+\begin{column}{0.48\textwidth}
+\textbf{Datenstrom}
+\begin{center}
+\begin{tikzpicture}
+  \node[rectangle,draw=blau,fill=blau2,font=\scriptsize,minimum height=0.9cm] (Q) at (0,0) {Operator};
+  \foreach \x in {-2.2,-1.8,-1.4,-1.0} { \fill[grau] (\x,0) circle (0.06); }
+  \draw[ultra thick,grau1,-{Latex}] (-0.8,0) -- (Q);
+  \draw[ultra thick,hsbo,-{Latex}] (Q) -- (1.6,0) node[right,font=\scriptsize] {Ergebnis};
+\end{tikzpicture}
+\end{center}
+\begin{itemize}
+  \item Anfrage \textbf{ruht} (läuft dauerhaft)
+  \item Daten \textbf{fließen} hindurch
+  \item Antwort: \emph{wie es gerade ist}
+\end{itemize}
+\end{column}
+\end{columns}
+
+\kernaussage{Das Dashboard zeigt, was passiert ist.\\ Ein Stream-Operator sagt, was gerade passiert.}
+\end{frame}
+
+
+% --- Zustand: Bestand auf der Linie --------------------------------
+\begin{frame}[fragile]{Wie viele Platinen sind auf der Linie?}
+\vspace{-1ex}
+\begin{center}
+\begin{tikzpicture}[scale=0.8,transform shape,
+    rd/.style={circle,draw=hsbo,fill=rot2,thick,minimum size=0.6cm,font=\scriptsize\bfseries,inner sep=0}]
+  \fill[grau2] (0,0) rectangle (10,0.5);
+  \node[rd] at (1,0.25) {R1};
+  \node[rd] at (9,0.25) {R4};
+  \node[font=\small\bfseries,blau] at (1,1.0) {+1};
+  \node[font=\small\bfseries,hsbo] at (9,1.0) {$-$1};
+  \foreach \x in {2.4,3.6,5.6,7.2} { \fill[green!50!black] (\x-0.25,0.1) rectangle (\x+0.25,0.4); }
+  \node[font=\small] at (5,1.0) {Bestand (\emph{work in progress}) = 4};
+\end{tikzpicture}
+\end{center}
+
+\begin{python}
+bestand = 0          # Zustand!
+
+def on_message(client, userdata, msg):
+    global bestand
+    e = json.loads(msg.payload)
+    if e["station_id"] == "r1":
+        bestand += 1
+    elif e["station_id"] == "r4":
+        bestand -= 1
+    client.publish("kpi/wip", bestand)
+\end{python}
+
+\pause
+\begin{center}
+\color{rot}\textbf{Der Operator hat Zustand -- was passiert beim Neustart?}
+\end{center}
+\end{frame}
+
+
+% --- Join: Durchlaufzeit -------------------------------------------
+\begin{frame}[fragile]{Wie lange braucht eine Platine?}
+\vspace{-1.5ex}
+\textbf{Durchlaufzeit auf Linie 3: R1 und R4 über die Tag-ID verbinden}
+
+\begin{python}
+start = {}           # tag -> Zeit an R1
+
+def on_event(e):
+    if e["station_id"] == "r1":
+        start[e["uuid"]] = e["time"]
+    elif e["station_id"] == "r4" and e["uuid"] in start:
+        dauer = e["time"] - start.pop(e["uuid"])
+        publish("kpi/dlz", dauer)
+\end{python}
+
+\pause
+\textbf{Aber:} Was, wenn eine Platine \emph{nie} an R4 ankommt?
+\begin{itemize}
+  \item {\ttfamily start} wächst unbegrenzt $\Rightarrow$ \textbf{Timeout} nötig
+  \item Das Timeout ist selbst eine Information: \emph{„Platine verschwunden?“}
+\end{itemize}
+
+\kernaussage{Ein Join auf einem endlosen Strom braucht immer eine Grenze.}
+\end{frame}
+
+
+% --- Fenster -------------------------------------------------------
+\begin{frame}{Fenster}
+\textbf{Durchsatz: \emph{Wie viele Platinen pro 5 Minuten?}}
+\medskip
+
+\begin{center}
+\begin{tikzpicture}[scale=0.95]
+  % Zeitachse und Ereignisse
+  \draw[thick,-{Latex}] (0,0) -- (10.5,0) node[right,font=\scriptsize] {Zeit};
+  \foreach \x in {0.4,0.9,1.7,2.1,2.3,3.4,4.6,5.1,5.3,5.9,6.8,7.0,7.9,8.6,9.1,9.6} {
+    \fill[blau] (\x,0) circle (0.08);
+  }
+  \foreach \x/\lbl in {0/0,2.5/5,5/10,7.5/15,10/20} {
+    \draw (\x,-0.1) -- (\x,0.1) node[above,font=\tiny] {\lbl\,min};
+  }
+
+  % Tumbling
+  \node[anchor=east,font=\scriptsize\bfseries] at (-0.1,-0.75) {Tumbling};
+  \foreach \x/\cnt in {0/5,2.5/2,5/5,7.5/4} {
+    \draw[blau,fill=blau2,rounded corners=0.3ex] (\x+0.05,-1.0) rectangle (\x+2.45,-0.5);
+    \node[font=\scriptsize] at (\x+1.25,-0.75) {\cnt};
+  }
+
+  % Sliding
+  \onslide<2->{
+  \node[anchor=east,font=\scriptsize\bfseries] at (-0.1,-1.9) {Sliding};
+  \foreach \x/\cnt/\row in {0/5/0,1.25/4/1,2.5/2/2,3.75/4/3,5/5/0,6.25/4/1,7.5/4/2} {
+    \draw[hsbo,fill=rot2,rounded corners=0.3ex,opacity=0.85] (\x+0.05,-1.4-0.3*\row) rectangle (\x+2.45,-1.65-0.3*\row);
+    \node[font=\tiny] at (\x+1.25,-1.525-0.3*\row) {\cnt};
+  }
+  }
+\end{tikzpicture}
+\end{center}
+
+\begin{itemize}
+  \item \textbf{Tumbling:} feste, lückenlose Blöcke -- ein Wert alle 5 min
+  \item<2-> \textbf{Sliding:} überlappend -- \emph{„die letzten 5 min“}, aktualisiert alle 2,5 min
+  \item<3-> \textbf{Session:} Fenster endet nach einer Pause -- z.\,B. Stillstand der Linie
+\end{itemize}
+\end{frame}
+
+
+% --- Welche Uhr zählt? ---------------------------------------------
+\begin{frame}{Welche Uhr zählt?}
+\vspace{-1ex}
+\begin{center}
+\begin{tikzpicture}[scale=0.95]
+  \draw[thick,-{Latex}] (0,2) -- (10.5,2) node[right,font=\scriptsize,align=left] {Event-Zeit\\(Reader)};
+  \draw[thick,-{Latex}] (0,0) -- (10.5,0) node[right,font=\scriptsize,align=left] {Verarbeitungs-\\zeit (Ankunft)};
+
+  % Fenstergrenze
+  \draw[dashed,grau] (5,2.4) -- (5,-0.4);
+  \node[font=\tiny,grau,anchor=south] at (5,2.4) {Fenstergrenze};
+
+  % Ereignisse: Event-Zeit -> Ankunft
+  \foreach \a/\b in {0.8/1.2,1.9/2.4,3.8/4.3,5.6/5.9,6.7/7.2,8.2/8.5} {
+    \fill[blau] (\a,2) circle (0.08);
+    \fill[blau] (\b,0) circle (0.08);
+    \draw[blau!60] (\a,2) -- (\b,0);
+  }
+  \onslide<2->{
+  \fill[hsbo] (3.0,2) circle (0.1);
+  \fill[hsbo] (7.8,0) circle (0.1);
+  \draw[hsbo,thick] (3.0,2) -- (7.8,0);
+  \node[font=\scriptsize,hsbo,align=center] at (6.0,1.45) {verspätet};
+  }
+\end{tikzpicture}
+\end{center}
+
+\begin{itemize}
+  \item Reader puffern, WLAN verzögert, Broker wird neu gestartet, \ldots
+  \item Ereignisse kommen \textbf{verspätet} und \textbf{in anderer Reihenfolge} an
+  \item<2-> Fenster nach Ankunftszeit $\Rightarrow$ Platine im \emph{falschen} Fenster gezählt
+\end{itemize}
+
+\onslide<3->{
+\kernaussage{Für Analysen zählt die Event-Zeit -- dann muss man aber auf Nachzügler warten.}
+}
+\end{frame}
+
+
+% --- Watermarks ----------------------------------------------------
+\begin{frame}{Wann ist ein Fenster fertig?}
+\textbf{Watermark:} \emph{„Ereignisse bis Zeitpunkt $t$ sind (wahrscheinlich) alle da.“}
+\medskip
+
+\begin{center}
+\begin{tikzpicture}[scale=0.95]
+  \draw[thick,-{Latex}] (0,0) -- (10.5,0) node[right,font=\scriptsize] {Event-Zeit};
+  \foreach \x in {0.5,1.2,2.0,2.6,3.3,4.1,4.4,5.2,5.8,6.6,7.0,7.9} {
+    \fill[blau] (\x,0) circle (0.08);
+  }
+  \fill[hsbo] (3.9,0) circle (0.1) node[above,font=\tiny,hsbo] {Nachzügler};
+  \draw[very thick,green!50!black] (6.0,-0.5) -- (6.0,0.6) node[above,font=\scriptsize] {Watermark};
+  \draw[very thick,grau] (8.0,-0.5) -- (8.0,0.6) node[above,font=\scriptsize] {jetzt};
+  \draw[{Latex}-{Latex},grau] (6.0,-0.35) -- (8.0,-0.35) node[midway,below,font=\scriptsize] {Wartezeit};
+  \draw[blau,fill=blau2,opacity=0.5] (0,-0.25) rectangle (5,0.25);
+  \node[font=\scriptsize,blau,anchor=north] at (2.5,-0.3) {Fenster $[0,5)$ $\Rightarrow$ fertig};
+\end{tikzpicture}
+\end{center}
+
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\textbf{Kurz warten}
+\begin{itemize}
+  \item schnelle Ergebnisse
+  \item mehr Nachzügler fehlen
+\end{itemize}
+\end{column}
+\begin{column}{0.48\textwidth}
+\textbf{Lange warten}
+\begin{itemize}
+  \item vollständige Ergebnisse
+  \item höhere Latenz
+\end{itemize}
+\end{column}
+\end{columns}
+
+\kernaussage{Latenz oder Vollständigkeit -- das ist eine fachliche Entscheidung, keine technische.}
+\end{frame}
+
+
+% --- RFID in der Realität ------------------------------------------
+\begin{frame}{RFID in der Realität}
+\vspace{-1ex}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\textbf{\color{blau}Doppelte Lesungen}
+\begin{itemize}
+  \item Tag bleibt im Feld $\Rightarrow$ mehrere Lesungen
+  \item MQTT QoS 1 = \emph{at least once}\\ $\Rightarrow$ Duplikate auch vom Transport
+  \item Abhilfe: \textbf{Deduplizieren} {\footnotesize (tag, reader) in $x$\,s nur einmal}
+  \item Operatoren möglichst \textbf{idempotent}
+\end{itemize}
+\end{column}
+\begin{column}{0.48\textwidth}
+\textbf{\color{blau}Fehlende Lesungen}
+\begin{itemize}
+  \item Tag nicht erkannt (Abstand, Ausrichtung, Metall)
+  \item Bestand stimmt nicht mehr, Join wartet vergeblich
+  \item Abhilfe: Plausibilität über die Reihenfolge\\ {\footnotesize R1 $\rightarrow$ R2 $\rightarrow$ R3 $\rightarrow$ R4}
+\end{itemize}
+\end{column}
+\end{columns}
+
+\smallskip
+\hfill{\footnotesize\color{grau} siehe Vortrag Bosselmann (9.11.)}
+
+\kernaussage{Messfehler oder Prozessfehler? Das muss die Auswertung unterscheiden können.}
+\end{frame}
+
+
+% --- Live: Wir stören die Linie ------------------------------------
+\begin{frame}{\live Wir stören die Linie}
+\vspace{1ex}
+\begin{enumerate}
+  \setlength{\itemsep}{2ex}
+  \item \textbf{Platine festhalten}\\
+        {\footnotesize\color{grau} Was passiert mit Bestand und Durchlaufzeit?}
+  \item \textbf{Reader abdecken}\\
+        {\footnotesize\color{grau} Was sieht das Dashboard -- und was \emph{sollte} es sehen?}
+  \item \textbf{Platine zweimal durch einen Reader}\\
+        {\footnotesize\color{grau} Wird doppelt gezählt?}
+  \item \textbf{Netzwerk kurz trennen}\\
+        {\footnotesize\color{grau} Was passiert mit den Fenstern, wenn die Daten nachkommen?}
+\end{enumerate}
+
+\vfill
+\begin{center}
+\Large Was erwartet ihr?
+\end{center}
+\vfill
+\end{frame}
+
+
+% --- Skalierung ----------------------------------------------------
+\begin{frame}{Von Linie 3 zur ganzen Ruhrplatine}
+\vspace{-1ex}
+\begin{center}
+\begin{tikzpicture}[scale=0.85,transform shape,
+    bar/.style={fill=blau2,draw=blau},
+    lab/.style={font=\scriptsize,anchor=west}]
+  \draw[bar] (0,2.4) rectangle (0.15,2.8); \node[lab] at (3.2,2.6) {Linie 3 in LEGO: \textbf{ca. 1 Ereignis/s}};
+  \draw[bar] (0,1.6) rectangle (1.4,2.0);  \node[lab] at (3.2,1.8) {echte SMD-Linie mit Maschinendaten: \textbf{ca. $10^3$/s}};
+  \draw[bar] (0,0.8) rectangle (2.3,1.2);  \node[lab] at (3.2,1.0) {Werk Brno, 8 Linien: \textbf{ca. $10^4$/s}};
+  \draw[bar,fill=rot2,draw=hsbo] (0,0) rectangle (2.8,0.4); \node[lab] at (3.2,0.2) {Ruhrplatine, 40 Linien: \textbf{ca. $5 \cdot 10^4$/s} {\color{grau}+ Bilder der AOI}};
+  \node[font=\tiny,grau] at (1.5,-0.35) {logarithmisch};
+\end{tikzpicture}
+\end{center}
+{\tiny\hfill\color{grau}Größenordnungen, grob geschätzt\hspace*{1em}}
+
+\pause
+\vspace{-1ex}
+\begin{center}
+\color{rot}\textbf{Unser Python-Skript schafft das nicht -- ein einzelner Rechner auch nicht.}
+\end{center}
+
+\pause
+\begin{itemize}
+  \item \textbf{Menge:} Arbeit auf viele Rechner verteilen (Scale-out)
+  \item \textbf{Verteilung:} 6 Werke, 4 Zeitzonen, Netze fallen aus\\
+        {\footnotesize\color{grau} $\Rightarrow$ lokal puffern, zentral auswerten -- und Nachzügler richtig einsortieren}
+  \item Der \emph{Zustand} (Bestand, offene Platinen) muss mitwandern
+\end{itemize}
+\end{frame}
+
+
+% --- Partitionierung -----------------------------------------------
+\begin{frame}{Partitionierung}
+\textbf{Welche Ereignisse müssen auf demselben Rechner landen?}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.85,transform shape]
+  \tikzstyle{lnk}=[line width=2pt,grau1,-{Latex[length=2mm]}]
+  \tikzstyle{wk}=[rectangle,rounded corners=0.3ex,minimum width=1.6cm,minimum height=0.8cm,fill=blau2,draw=blau,thick,font=\scriptsize,align=center]
+
+  \draw[line width=8pt,grau1] (-1.5,0) -- (0.4,0);
+  \node[font=\footnotesize\bfseries,blau] at (-0.6,0.5) {Ereignisse};
+
+  \node[rectangle,draw=black!40,thick,font=\scriptsize,align=center,fill=white] (h) at (1.4,0) {hash(tag)\\mod 3};
+
+  \node[wk] (w1) at (4.6,1.3) {Worker 1};
+  \node[wk] (w2) at (4.6,0)   {Worker 2};
+  \node[wk] (w3) at (4.6,-1.3){Worker 3};
+
+  \draw[lnk] (h) -- (w1); \draw[lnk] (h) -- (w2); \draw[lnk] (h) -- (w3);
+
+  \node[anchor=west,font=\tiny\ttfamily,align=left,draw=grau1,fill=white] at (5.6,1.3)  {04A3F2B1: 17:05:12\\04A3F2D0: 17:05:40};
+  \node[anchor=west,font=\tiny\ttfamily,align=left,draw=grau1,fill=white] at (5.6,0)    {04A3F2C7: 17:05:13};
+  \node[anchor=west,font=\tiny\ttfamily,align=left,draw=grau1,fill=white] at (5.6,-1.3) {04A3F2A9: 17:04:58\\04A3F2E3: 17:05:31};
+  \node[font=\scriptsize,grau] at (6.7,2.1) {lokaler Zustand};
+\end{tikzpicture}
+\end{center}
+
+\begin{itemize}
+  \item Durchlaufzeit $\Rightarrow$ alle Ereignisse \emph{einer Platine} zusammen: Schlüssel = Tag-ID
+  \item Bestand pro Linie $\Rightarrow$ Schlüssel = Werk + Linie
+  \item Vergleich der Werke $\Rightarrow$ Schlüssel = Werk
+\end{itemize}
+
+\kernaussage{Der Partitionierungsschlüssel folgt aus der Frage.}
+\end{frame}
+
+
+% --- Kafka ---------------------------------------------------------
+\begin{frame}{Apache Kafka: Der Strom als Log}
+\vspace{-1ex}
+\begin{tikzpicture}[overlay]
+\node at (9.8,0.35) {\includegraphics[scale=0.6]{graphics/apache_kafka.pdf}};
+\end{tikzpicture}
+\begin{itemize}
+	\item Verteilter Message-Broker -- z.\,B. zentral für alle Werke
+	\item Topics sind in \textbf{Partitionen} aufgeteilt
+	\item Nachrichten werden \textbf{gespeichert} (z.\,B. 7 Tage) -- nicht nur weitergereicht
+\end{itemize}
+
+\tikzstyle{offset}=[font=\tiny]
+\begin{center}
+\begin{tikzpicture}[scale=0.7,transform shape]
+  \node[rectangle,fill=rot2,draw=black!40,thick,align=center,font=\small] (P) at (-2.6,-1.5) {6 Werke,\\40 Linien};
+  \node[font=\scriptsize\bfseries] at (-2.6,-2.6) {Producer};
+
+  \node[anchor=south west] at (-0.6,0.1) {\textbf{Topic: {\color{blau}rfid}}};
+  \draw (-0.6,0.1) rectangle (6.6,-3.4);
+  \foreach \p/\y in {0/0,1/-1.1,2/-2.2} {
+    \node[font=\scriptsize,anchor=east] at (0,\y-0.4) {P\p};
+    \draw (0.1,\y-0.1) grid (5.1,\y-0.7);
+    \foreach \o in {0,...,4} { \node[offset] at (0.6+\o,\y-0.85) {\o}; }
+  }
+  \draw[ultra thick,black!20,-{Latex}] (P) -- (-0.7,-1.5);
+
+  \node[rectangle,draw=black,minimum height=0.8cm,font=\small] (A) at (8.8,-0.4) {Durchlaufzeit};
+  \node[rectangle,draw=black,minimum height=0.8cm,font=\small] (B) at (8.8,-2.4) {Dashboard-Writer};
+  \node[font=\scriptsize\bfseries] at (8.8,-3.3) {Consumer};
+  \draw[ultra thick,black!20,-{Latex}] (6.7,-0.4) -- (A);
+  \draw[ultra thick,black!20,-{Latex}] (6.7,-2.4) -- (B);
+\end{tikzpicture}
+\end{center}
+
+\pause
+\vspace{-1ex}
+\begin{itemize}
+  \item Jeder Consumer merkt sich seinen \textbf{Offset}
+  \item Neustart $\Rightarrow$ Daten \textbf{erneut abspielen} (Replay)
+\end{itemize}
+\end{frame}
+
+
+% --- Recover: Neustart nach Ausfall --------------------------------
+\begin{frame}{Ausfall und Neustart}
+\vspace{-1ex}
+\textbf{Dienstag, 17:05: Der Durchlaufzeit-Operator stürzt ab}\\
+{\footnotesize\color{grau}z.\,B. Speicher voll, Update, Stromausfall}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.88,transform shape,
+    zelle/.style={rectangle,draw=black!50,minimum width=0.92cm,minimum height=0.6cm,font=\tiny\ttfamily,inner sep=0}]
+  \node[font=\scriptsize\bfseries,anchor=east] at (-0.55,0) {rfid/P1};
+  \foreach \i/\o in {0/1200,1/1201,2/1202,3/1203,4/1204,5/1205,6/1206,7/1207,8/1208,9/1209,10/1210} {
+    \node[zelle] (c\o) at (\i,0) {\o};
+  }
+  % bereits verarbeitet + committet
+  \foreach \o in {1200,1201,1202,1203,1204} { \fill[green!50!black,opacity=0.25] (c\o.south west) rectangle (c\o.north east); }
+
+  % Commit-Marker
+  \draw[green!40!black,very thick] (c1204.north east) -- ++(0,0.6) node[above,font=\tiny,align=center] {letzter Commit\\Offset 1204};
+
+  \onslide<2->{
+  % verarbeitet, aber nicht committet
+  \foreach \o in {1205,1206,1207} { \fill[orange,opacity=0.35] (c\o.south west) rectangle (c\o.north east); }
+  \fill[hsbo] (7.62,1.0) -- (7.38,0.72) -- (7.52,0.72) -- (7.36,0.42) -- (7.66,0.78) -- (7.52,0.78) -- cycle;  % Blitz
+  \node[font=\tiny,hsbo,anchor=south] at (7.5,1.05) {Absturz};
+  \draw[decorate,decoration={brace,mirror,amplitude=3pt},orange!80!black]
+    ($(c1205.south west)+(0,-0.1)$) -- ($(c1207.south east)+(0,-0.1)$)
+    node[midway,below=4pt,font=\tiny,align=center,orange!80!black] {verarbeitet,\\nicht committet};
+  }
+  \onslide<3->{
+  \draw[blau,very thick,-{Latex}] (c1205.south) ++(0,-1.15) -- ++(0,0.5);
+  \node[font=\tiny,blau,anchor=north,align=center] at ($(c1205.south)+(0,-1.15)$) {Neustart liest\\ab 1205};
+  % neue Nachrichten während des Ausfalls
+  \foreach \o in {1208,1209,1210} { \fill[grau2] (c\o.south west) rectangle (c\o.north east); \node[zelle] at (c\o) {\o}; }
+  \node[font=\tiny,grau,anchor=north,align=center] at ($(c1209.south)+(0,-0.1)$) {während des Ausfalls\\angekommen};
+  }
+\end{tikzpicture}
+\end{center}
+
+\begin{itemize}
+  \item<3-> Kafka hat alle Nachrichten gespeichert $\Rightarrow$ \textbf{nichts geht verloren}
+  \item<4-> 1205--1207 werden \textbf{doppelt} verarbeitet {\footnotesize\color{grau}(\emph{at least once})}
+        $\Rightarrow$ Operator muss \textbf{idempotent} sein
+  \item<4-> Zustand (offene Platinen) mitsichern {\footnotesize\color{grau}(Checkpoint)}
+\end{itemize}
+\end{frame}
+
+
+% --- Rewind: Zurückspulen ------------------------------------------
+\begin{frame}[fragile]{Zurückspulen (Rewind)}
+\vspace{-1ex}
+\textbf{Mittwoch: Fehler im Durchlaufzeit-Operator entdeckt}
+\begin{itemize}
+  \item Penang liefert Ortszeit statt UTC -- alle Werte seit Montag falsch
+  \item Fehler behoben -- aber die Kennzahlen seit Montag?
+\end{itemize}
+
+\pause
+\textbf{Offsets zurücksetzen und neu rechnen} {\footnotesize\color{grau}(Operator vorher stoppen)}
+\begin{plaincode}[basicstyle=\ttfamily\scriptsize]
+kafka-consumer-groups.sh --bootstrap-server kafka:9092 \
+  --group durchlaufzeit --topic rfid \
+  --reset-offsets --to-datetime 2026-12-07T00:00:00.000 \
+  --execute
+\end{plaincode}
+
+\pause
+\textbf{Außerdem:}
+\begin{itemize}
+  \item neuer Operator startet \textbf{mit Historie} statt bei null
+  \item Drift-Modell auf der letzten Woche trainieren
+\end{itemize}
+
+\kernaussage{Der Log macht den Strom wiederholbar -- Neustart und Korrektur werden Routine.}
+\end{frame}
+
+
+% --- Frameworks ----------------------------------------------------
+\begin{frame}[fragile]{Stream Processing in der Praxis}
+\vspace{-1ex}
+\textbf{Frameworks:} Apache Flink, Kafka Streams, Spark Structured Streaming
+\smallskip
+
+\textbf{Beispiel: Durchsatz pro Reader in 5-Minuten-Fenstern} {\footnotesize (Flink SQL)}
+\begin{sql}[basicstyle=\ttfamily\scriptsize]
+CREATE TABLE rfid (
+  tag STRING, reader STRING, ts TIMESTAMP(3),
+  WATERMARK FOR ts AS ts - INTERVAL '5' SECOND
+) WITH ( 'connector' = 'kafka', ... );
+
+SELECT window_end, reader, COUNT(*) AS anzahl
+FROM TABLE(TUMBLE(TABLE rfid, DESCRIPTOR(ts), INTERVAL '5' MINUTES))
+GROUP BY window_start, window_end, reader;
+\end{sql}
+
+Event-Zeit, Watermark, Fenster -- \emph{deklarativ}. Verteilung, Zustand und Fehlertoleranz übernimmt das Framework.
+
+\kernaussage{Dieselben Konzepte wie in unserem Python-Skript -- nur verteilt und ausfallsicher.}
+\end{frame}

@@ -1,0 +1,527 @@
+\section{Was ist KI?}
+\begin{frame}{}
+\sectionpage
+\end{frame}
+%%
+%% strong vs. weak ki
+%% ki - ml -> supervised learning -> klassifikation
+%% beispiel für lernen durch optimierung
+%%   -> feature raum
+%%   -> modell, training
+%%   -> SQL injection
+
+
+\begin{frame}{Was ist KI?}
+\textbf{Was ist künstliche Intelligenz?}
+\begin{center}
+\begin{minipage}{0.85\textwidth}
+Künstliche Intelligenz (KI) bezieht sich auf die Entwicklung und Anwendung von Computersystemen, die Aufgaben ausführen können, die normalerweise menschliche Intelligenz erfordern. 
+\end{minipage}
+
+\bigskip
+
+\hfill{\color{blau}[Quelle: Dialog mit ChatGPT]}
+\end{center}
+\end{frame}
+
+
+
+\begin{frame}{Was ist KI?}
+\textbf{Starke und schwache KI}
+\medskip
+
+\begin{columns}
+\begin{column}{0.5\textwidth}
+\centering{\color{blau}\textbf{Starke KI}}
+\begin{itemize}
+	\item Bewusstsein
+	\item Generelle Intelligenz
+	\item Selbstständigkeit
+	\item Kreativität und Emotionen
+\end{itemize}
+\end{column}
+\begin{column}{0.5\textwidth}
+\centering{\color{blau}\textbf{Schwache KI}}
+\begin{itemize}
+	\item Spezialisierung auf Aufgabe
+	\item kein Bewusstsein
+	\item eingeschränkte Adaptivität
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+
+
+\begin{frame}{Maschinelles Lernen - Überblick}
+Maschinelles Lernen ist Teilgebiet der \alert{künstlichen Intelligenz}
+\begin{center}
+\begin{tikzpicture}[scale=0.7,transform shape]
+	\path[mindmap, concept color=blue1]
+		node[concept] { Künstliche Intelligenz}
+		[clockwise from=330]
+		child[concept color=blue0]{
+			node[concept] {Maschinelles Lernen}
+			[clockwise from=360]
+			child[concept color=blue2!75]{ node[concept] {Supervised} }
+			child[concept color=blue2!75]{ node[concept] {Un-supervised} }
+			child[concept color=blue2!75]{ node[concept] {Re-inforcement Learning} }
+			% child[]{ node[concept] {Semi-Supervised}}
+		};
+\end{tikzpicture}
+\end{center}
+\end{frame}
+
+
+
+
+\tikzstyle{phase}=[rectangle,rounded corners=1ex,fill=hsbo,align=center,scale=0.65,text=white,minimum width=3cm,minimum height=1.5cm]
+\tikzstyle{pfeil}=[ultra thick,black!40,->,>=triangle 45]
+\tikzstyle{algos}=[anchor=north, scale=.5, text width=4.5cm,draw=black!20,inner sep=0pt,text depth=2cm]
+
+
+\begin{frame}{Maschinelles Lernen - Überblick}
+Maschinelles Lernen ist Teilgebiet der \alert{künstlichen Intelligenz}
+\begin{center}
+\begin{tikzpicture}
+	\node[phase,fill=blue0] (ML) at (0,0) {Maschinelles\\ Lernen};
+
+	\node[phase,fill=blue2!75] (SUP) at (-3,-1.5) {Überwachtes\\ Lernen};
+	\node[phase,fill=blue2] (CL) at (-4.25,-3) {Klassifikation};
+
+\onslide<2-|handout:1>{
+	\node[algos] at (-4.25,-4.25) {
+		\begin{itemize}
+			\item Decision Trees
+			\item Naive Bayes
+			\item SVM
+		\end{itemize}
+	};
+}
+
+
+\onslide<3->{
+	\draw[hsbo,ultra thick] (-5.5,-5.4) rectangle (-3,-2.35);
+}
+
+
+	\node[phase,fill=blue2] (RE) at (-1.75,-3) {Regression};
+
+\onslide<2-|handout:1>{
+	\node[algos] at (-1.75,-4.25) {
+		\begin{itemize}
+			\item Linear Regression
+			\item Logistic Regression
+			\item kNN
+		\end{itemize}
+	};
+}
+
+	\node[phase,fill=blue2!75] (UNSUP) at (3,-1.5) {Unüberwachtes\\ Lernen};
+	\node[phase,fill=blue2] (OUT) at (4.25,-3) {Outlier\\ Detection};
+
+\onslide<2-|handout:1>{
+	\node[algos] at (4.25,-4.25) {
+		\begin{itemize}
+			\item Isolation Forests
+			\item Local Outlier Factor
+		\end{itemize}
+	};
+}
+
+	\node[phase,fill=blue2] (CLU) at (1.75,-3) {Clustering};
+
+\onslide<2-|handout:1>{
+	\node[algos] at (1.75,-4.25) {
+		\begin{itemize}
+			\item kMeans
+			\item DBScan
+			\item Birch
+		\end{itemize}
+	};
+}
+
+	\draw (ML.south) -- (0,-0.75);
+	\draw (SUP.north) -- (-3,-0.75) -- (3,-0.75) -- (UNSUP.north);
+	\draw (SUP.south) -- (-3,-2.25);
+
+	\draw (UNSUP.south) -- (3,-2.25);
+	\draw (CL.north) -- (-4.25,-2.25) -- (-1.75,-2.25) -- (RE.north);
+	\draw (CLU.north) -- (1.75,-2.25) -- (4.25,-2.25) -- (OUT.north);
+
+	\node[scale=0.8] at (0,-2.4) {\color{blue2}\footnotesize\textbf{Lernaufgaben}};
+
+\onslide<2-|handout:1>{
+	\draw[dashed,black!20,very thick] (-5.5,-3.75) -- (5.5,-3.75);
+	\node[scale=0.8] at (0,-4) {\color{black!20}\footnotesize\textbf{Algorithmen} };
+}
+
+\end{tikzpicture}
+\end{center}
+\end{frame}
+
+
+
+
+\begin{frame}{ML - Lernaufgaben}
+	
+\alert{\bf Lernaufgaben} definieren Ein- und Ausgabe, sowie das Ziel der Modellierung, z.B.
+{\color{rot}Klassifikation}:
+
+\medskip
+
+\begin{center}
+\begin{minipage}{0.8\textwidth}
+``Entscheide für ein Objekt $\mathbf{x}$ ob er zur Klasse {\color{rot}\bf A}, {\color{grau}\bf B} oder zur Klasse {\color{blau}\bf C} gehört.''
+\end{minipage}
+\end{center}
+
+
+\medskip
+
+\pause
+Das Ziel besteht darin, eine Funktion (Modell) $f:\mathcal{X}\rightarrow\mathcal{Y}$ zu lernen, mit
+\begin{displaymath}
+f(\mathbf{x}) = \left\{
+\begin{array}{cl}
+{\color{rot}A} & \\
+{\color{grau}B} & \\
+{\color{blau}C} &
+\end{array}
+\right.
+\end{displaymath}
+\end{frame}
+
+
+
+\begin{frame}{ML - Modell Training}
+
+\begin{center}
+\begin{tikzpicture}
+
+\node (X) at (0,0) {
+\begin{tikzpicture}[scale=0.5]
+\fill[blue1] (0,3) rectangle (4,4);
+% \draw[fill=blue1,draw=black!80] (0,4) rectangle (4,5);
+\draw (0,0) grid (4,4);
+
+% \node at (-0.5,3.5) {\footnotesize\ttfamily ID};
+\node[scale=0.75] at (0.5,3.5) {$a_1$};
+\node[scale=0.75] at (1.5,3.5) {$a_2$};
+\node[scale=0.75] at (2.5,3.5) {$\ldots$};
+\node[scale=0.75] at (3.5,3.5) {$a_d$};
+
+\node[scale=0.75] at (0.5,2.5) {0};
+\node[scale=0.75] at (1.5,2.5) {0};
+\node[scale=0.75] at (2.5,2.5) {$\ldots$};
+\node[scale=0.75] at (3.5,2.5) {1};
+\node[scale=0.75] at (4.75,2.5) {\color{hsbo}\bf A};
+
+\node[scale=0.75] at (0.5,1.5) {0};
+\node[scale=0.75] at (1.5,1.5) {1};
+\node[scale=0.75] at (2.5,1.5) {$\ldots$};
+\node[scale=0.75] at (3.5,1.5) {1};
+\node[scale=0.75] at (4.75,1.5) {\color{hsbo}\bf B};
+
+\node[scale=0.75] at (0.5,0.5) {1};
+\node[scale=0.75] at (1.5,0.5) {0};
+\node[scale=0.75] at (2.5,0.5) {$\ldots$};
+\node[scale=0.75] at (3.5,0.5) {1};
+\node[scale=0.75] at (4.75,0.5) {\color{hsbo}\bf A};
+
+\fill[shift={(0.25,0)},hsbo!50] (4,3) rectangle (5,4);
+\draw[shift={(0.25,0)}] (4,0) grid (5,4);
+\node[scale=0.75] at (4.75,3.5) { $y$ };
+\end{tikzpicture}
+};
+
+\node at (0,-1.5) {Trainingsdaten};
+
+\node[scale=0.75, align=center] at (3,-0.5) {
+	Algorithmus/ \\ Optimierung
+};
+
+\node[align=center,draw=blue0,fill=blue0!50,rectangle,rounded corners=0.5ex,minimum height=1.25cm,text centered,minimum width=2.25cm] (M) at (6,0) {$f:\mathcal{X}\rightarrow\mathcal{Y}$
+};
+\node at (6,-1.5) {Modell};
+\draw[pfeil,shorten >=1ex,shorten <=1ex] (X) -- (M);
+
+
+%%
+%%
+%% Lower part - application/deployment
+%%
+%%
+
+\draw[dashed,ultra thick,black!20] (-2,-2.15) -- (7.75,-2.15);
+
+\onslide<2-|handout:1>{
+
+\node (X) at (2,-3.5) {
+\begin{tikzpicture}[scale=0.75]
+\fill[blue1] (0,1) rectangle (4,2);
+% \draw[fill=blue1,draw=black!80] (0,4) rectangle (4,5);
+\draw (0,0) grid (4,2);
+
+% \node at (-0.5,3.5) {\footnotesize\ttfamily ID};
+\node[scale=0.75] at (0.5,1.5) {$a_1$};
+\node[scale=0.75] at (1.5,1.5) {$a_2$};
+\node[scale=0.75] at (2.5,1.5) {$\ldots$};
+\node[scale=0.75] at (3.5,1.5) {$a_d$};
+
+\node[scale=0.75] at (0.5,0.5) {1};
+\node[scale=0.75] at (1.5,0.5) {1};
+\node[scale=0.75] at (2.5,0.5) {$\ldots$};
+\node[scale=0.75] at (3.5,0.5) {0};
+\node[scale=0.75] at (4.75,0.5) {\color{hsbo}\bf ?};
+
+\fill[shift={(0.25,0)},hsbo!50] (4,1) rectangle (5,2);
+\draw[shift={(0.25,0)}] (4,0) grid (5,2);
+\node[scale=0.75] at (4.75,1.5) { $y$ };
+
+\onslide<3-|handout:1>{
+	\draw[ultra thick,hsbo,shift={(0.25,0)}] (3.9,-0.1) rectangle (5.1,1.1);
+}
+
+\end{tikzpicture}
+};
+
+\node[align=center] at (1.6,-4.85) {Neue Daten $\mathbf{x'}$,\\ $y$ unbekannt};
+
+\onslide<3-|handout:1>{
+	\node[align=center] at (5.5,-3) {\alert{Vorhersage}};
+	\node[align=center] at (5.4,-3.85) {$\hat{y} = f(\mathbf{x}')$};
+}
+}
+\end{tikzpicture}
+\end{center}
+
+\end{frame}
+
+
+
+\begin{frame}{Beispiel}
+\begin{tikzpicture}[overlay,shift={(5.75,-2.75)}]
+\node[rectangle,draw=black!20] at (0,0) {
+  \includegraphics[scale=0.3]{graphics/schoko_shop.png}
+};
+\end{tikzpicture}
+\end{frame}
+
+
+\begin{frame}[plain]{}
+\begin{tikzpicture}[overlay,shift={(5.5,-4)}]
+\node at (0,0) {
+	\includegraphics[scale=0.13]{graphics/schoko_sortierer.jpeg}
+};
+\node[anchor=east] at (6.5,4.25) { \includegraphics[scale=0.15]{slides/graphics/hsbo.pdf}};
+\end{tikzpicture}
+\end{frame}
+
+
+\begin{frame}{Beispiel}
+\textbf{Klassifikation von Schoko-Kugeln}
+\begin{center}
+\begin{tikzpicture}
+\node at (0,0) {
+	\includegraphics[scale=0.05,angle=-90]{graphics/foerderband.jpeg}
+};
+\node at (6,0) {
+	\includegraphics[scale=0.05,angle=-90]{graphics/foerderband_detail.jpeg}
+};
+
+\end{tikzpicture}
+\end{center}
+\end{frame}
+
+
+\begin{frame}{Beispiel}
+\vspace{-2ex}
+\textbf{Klassifikation von Schoko-Kugeln}
+\bigskip
+
+\begin{tikzpicture}
+\node at (6,3) {
+Wir suchen eine Funktion $f$	
+};
+
+\node[anchor=east] at (6,0) {$f(x) =$};
+
+\node at (7,2) {
+	\includegraphics[scale=0.2]{graphics/soccer.png}
+};
+\node at (7,1) {
+	\includegraphics[scale=0.05]{graphics/blue.png}
+};
+\node at (7,0) {
+	\includegraphics[scale=0.05]{graphics/red.png}
+};
+\node at (7,-1) {
+	\includegraphics[scale=0.05]{graphics/gold.png}
+};
+\node at (7,-2) {
+	\includegraphics[scale=0.05]{graphics/green.png}
+};
+
+\draw[decoration={brace,raise=10pt},decorate,thick] (6.5,-2.25) -- (6.5,2.25);
+
+\node at (0,3) {
+	Sensorische Messung $x$
+};
+
+\node at (0,2) {
+	\includegraphics[scale=0.05]{graphics/lego-color-sensor.png}
+};
+
+\node at (1.75,2) {
+	\includegraphics[scale=0.05]{graphics/red.png}
+};
+
+
+\node[anchor=north,align=center] at (0,.75) {
+	RGB Farbwerte \\
+	38,43 \% Rot \\  % 98
+	9,01 \% Grün\\   % 23
+	12,94\% Blau     % 33
+};
+
+\end{tikzpicture}
+\end{frame}
+
+
+\begin{frame}{Beispiel}
+\textbf{Rot/Grün-Anteile für Fussball- und Gold-Kugeln}
+\begin{center}
+\begin{tikzpicture}[scale=0.1]
+\input{graphics/fussball_gold.tex}
+\end{tikzpicture}
+% \includegraphics[scale=0.5]{graphics/fussball_gold.png}
+\end{center}
+
+\end{frame}
+
+
+\begin{frame}[fragile]{Beispiel}
+
+\newsavebox{\mylisting}
+\begin{lrbox}{\mylisting}
+\begin{python}
+def f(x):
+    (r, g, b) = x
+
+    if r > 60 and g < 40:
+       return "fussball"
+    else:
+       if b > 75:
+          return "gold"
+       else:
+          return "fussball"
+\end{python}
+\end{lrbox}
+
+\begin{tikzpicture}
+\node at (0,1) {\textbf{Daten}};
+
+\node (X) at (0,-0.5) {
+\begin{tikzpicture}[scale=0.5]
+\fill[blue1] (0,3) rectangle (4,4);
+% \draw[fill=blue1,draw=black!80] (0,4) rectangle (4,5);
+\draw (0,0) grid (4,4);
+
+\node[scale=0.75] at (0.5,3.5) {\footnotesize\ttfamily Nr};
+\node[scale=0.75] at (1.5,3.5) {\footnotesize\ttfamily R};
+\node[scale=0.75] at (2.5,3.5) {\footnotesize\ttfamily G};
+\node[scale=0.75] at (3.5,3.5) {\footnotesize\ttfamily B};
+
+\node[scale=0.75] at (0.5,2.5) {1};
+\node[scale=0.75] at (1.5,2.5) {83};
+\node[scale=0.75] at (2.5,2.5) {67};
+\node[scale=0.75] at (3.5,2.5) {50};
+\node[scale=0.75] at (4.75,2.5) {\includegraphics[scale=0.035]{graphics/gold.png}};
+
+\node[scale=0.75] at (0.5,1.5) {2};
+\node[scale=0.75] at (1.5,1.5) {57};
+\node[scale=0.75] at (2.5,1.5) {46};
+\node[scale=0.75] at (3.5,1.5) {34};
+\node[scale=0.75] at (4.75,1.5) {\includegraphics[scale=0.035]{graphics/gold.png}};
+
+\node[scale=0.75] at (0.5,0.5) {3};
+\node[scale=0.75] at (1.5,0.5) {65};
+\node[scale=0.75] at (2.5,0.5) {70};
+\node[scale=0.75] at (3.5,0.5) {74};
+\node[scale=0.75] at (4.75,0.5) {\includegraphics[scale=0.15]{graphics/soccer.png}};
+
+\fill[shift={(0.25,0)},hsbo!50] (4,3) rectangle (5,4);
+\draw[shift={(0.25,0)}] (4,0) grid (5,4);
+\node[scale=0.75] at (4.75,3.5) {\footnotesize\ttfamily y};
+\end{tikzpicture}
+};
+
+% \node at (0,-3.5) {
+% 	\includegraphics[scale=0.25]{graphics/fussball_gold.png}
+% };
+\node at (0,-3.5) {
+\begin{tikzpicture}[scale=0.04,transform shape]
+\input{graphics/fussball_gold.tex}
+\end{tikzpicture}
+};
+
+
+\node at (6,1) {\textbf{Programm}};
+
+\node[scale=0.85] at (6, -1.25) {
+\usebox\mylisting
+};
+\end{tikzpicture}
+\end{frame}
+
+
+
+\begin{frame}{Beispiel}
+\vspace{-2ex}
+\textbf{Klassifikation mit linearen Funktionen}
+
+\begin{center}
+\begin{tikzpicture}[]
+\node[scale=0.8] at (0,0) {
+\begin{tikzpicture}[scale=0.1]
+\input{graphics/fussball_gold.tex}
+
+\onslide<2->{
+\draw[blau,thick] (46.5,44) -- (106.5,90);
+}
+\onslide<4->{
+\draw[gruen!80!black,ultra thick] (46.5,44) -- (98,92.5);
+}
+\end{tikzpicture}
+};
+\onslide<3->{
+\node at (5.5,2) {
+	$f(x) = m x + b$
+};
+\node[align=center] at (5.5,1) {
+	\color{blau} $m = 0.773$ \\
+	\color{blau} $b = 44$
+};
+}
+
+\onslide<4->{
+\node[align=center] at (5.5,-.25) {
+	\color{gruen!80!black} $m = 0.941$ \\
+	\color{gruen!80!black} $b = 44$
+};
+}
+
+\onslide<5->{
+	\node at (2,-3) {
+		Ziel: Suche $m$ und $b$ mit dem
+		\alert{kleinsten} Vorhersagefehler
+	};
+}
+\end{tikzpicture}
+
+\begin{onslide}<6->
+\textbf{Lernen als (mathematisches) Optimierungsproblem}
+\end{onslide}
+\end{center}
+\end{frame}

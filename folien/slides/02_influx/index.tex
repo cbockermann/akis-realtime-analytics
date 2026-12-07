@@ -1,0 +1,103 @@
+\section{Zeitreihen -- {InfluxDB}}
+
+\begin{frame}{}
+\sectionpage
+\end{frame}
+
+\begin{frame}{InfluxDB}
+\textbf{InfluxDB -- eine TimeSeries Datenbank}
+
+\begin{tikzpicture}[overlay]
+\node at (10,0.65) {
+	\includegraphics[scale=0.125]{graphics/influxdb-logo.png}
+};
+\end{tikzpicture}
+\begin{itemize}
+	\item Optimiert auf Speichern/Verarbeiten von Zeitreihen
+	\item OpenSource, hoch skalierbar
+	\item Entwickelt von der Firma InfluxData
+	\item Implementiert in Go
+\end{itemize}
+\end{frame}
+
+\begin{frame}{InfluxDB}
+\textbf{Warum nicht SQL?}
+\medskip
+
+\begin{itemize}
+	\item SQL Datenbanken auf Relationen optimiert
+	\item Daten enthalten Verbindungen zu anderen Objekten
+	\item Fremdschlüssel-Beziehungen müssen aufgelöst werden
+\end{itemize}
+
+\bigskip
+
+\begin{itemize}
+	\item TimeSeries-Datenbanken auf Zeitreihen optimiert
+	\item Zeitreihen enthalten i.d.R. keine komplexen Referenzen
+	\item Referenzen werden als kompakte Meta-Daten gespeichert
+\end{itemize}
+\end{frame}
+
+\begin{frame}{InfluxDB Konzept}
+\textbf{Konzept von InfluxDB}
+
+\begin{itemize}
+	\item InfluxDB speichert Daten in {\color{blau}Buckets}
+	\item Ein Bucket kann mehrere {\color{blau}\em measurements} enthalten
+	\item {\color{blau}Measurements} sind ``gleichartige'' Zeitreihen
+	\item Alle Datenpunkte in einem {\color{blau}measurement} haben die gleichen Felder
+\end{itemize}
+\end{frame}
+
+\begin{frame}{InfluxDB Konzept}
+\textbf{Konzept von InfluxDB}
+\medskip
+
+Ein {\color{blau}Point} besteht aus {\em tag key}, {\em tag values}, {\em field} Namen, Wert und Zeitstempel.
+
+Eine {\color{blau}Series} ist eine Menge von {\color{blau}Point}s mit gleichem Wert für {\em measurement}, {\em tag keys} und {\em tag values}.
+\end{frame}
+
+\begin{frame}{InfluxDB Konzept}
+\begin{center}
+\includegraphics[scale=0.33]{graphics/influxdb-point-series.png}
+\end{center}
+\end{frame}
+
+
+\begin{frame}{InfluxDB - QueryLanguage}
+\textbf{Daten ohne Anfang und Ende}
+
+\begin{itemize}
+	\item Zeitreihendaten haben kein Anfang/Ende
+	\item InfluxDB hat funktionale Abfrage-Sprache um gewünschte Werte aus Zeitreihen zu berechnen
+	\item Zur Erinnerung: {\color{blau}Bucket} enthält mehrere Measurements (=Zeitreihen gleicher Art)
+\end{itemize}
+\end{frame}
+
+\begin{frame}{InfluxDB - QueryLanguage}
+
+\textbf{Influx Abfragen}
+\begin{itemize}
+	\item Abfragen von Daten aus Buckets
+	\item Aneinanderreihung von Filtern (range, filter)
+\end{itemize}
+\begin{center}
+\includegraphics[scale=0.34]{graphics/influx-kugeln-by-color.png}
+\end{center}
+\end{frame}
+
+
+% \begin{frame}{InfluxDB}
+% \vspace{-2ex}
+% \textbf{InfluxDB: {\color{blau}\ttfamily https://influxdb.hsbo.de}}
+
+% \begin{center}
+% \includegraphics[scale=0.25]{graphics/influxdb-hsbo-de.png}
+% \end{center}
+
+% \begin{center}
+% {\footnotesize Benutzername: {\ttfamily akis}\ \ Kennwort: {\ttfamily summerschool2023}}
+% \end{center}
+% \end{frame}

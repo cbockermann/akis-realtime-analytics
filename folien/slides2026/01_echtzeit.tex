@@ -1,0 +1,90 @@
+%%
+%% Block 1 -- Was heißt Echtzeit? (ca. 8 min)
+%%
+\section{Was heißt Echtzeit?}
+\begin{frame}{}
+\sectionpage
+\end{frame}
+
+
+% --- Zwei Bedeutungen ----------------------------------------------
+\begin{frame}{Zwei Bedeutungen von Echtzeit}
+\vspace{-1ex}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\textbf{\color{blau}Ingenieurwesen}
+\smallskip
+\begin{itemize}
+  \item Ergebnis kommt \textbf{garantiert rechtzeitig}
+  \item Deadline ist Teil der Spezifikation
+  \item \emph{harte} vs. \emph{weiche} Echtzeit
+  \item Beispiele: SPS-Zyklus, Antriebsregelung, Airbag
+\end{itemize}
+\medskip
+\begin{center}
+\tikz{\node[draw=grau1,rounded corners=0.4ex,inner sep=1ex,font=\small] {zu spät \;=\; \textbf{falsch}};}
+\end{center}
+\end{column}
+\pause
+\begin{column}{0.48\textwidth}
+\textbf{\color{blau}Informatik / Data Analytics}
+\smallskip
+\begin{itemize}
+  \item Ergebnis kommt \textbf{möglichst schnell}, laufend
+  \item Ziel: geringe Latenz, hoher Durchsatz
+  \item Daten als endloser \emph{Strom}
+  \item Beispiele: Live-Dashboard, Betrugserkennung, Empfehlungen
+\end{itemize}
+\medskip
+\begin{center}
+\tikz{\node[draw=grau1,rounded corners=0.4ex,inner sep=1ex,font=\small] {zu spät \;=\; \textbf{weniger wert}};}
+\end{center}
+\end{column}
+\end{columns}
+
+\pause
+\kernaussage{Beides stimmt -- nur auf unterschiedlichen Ebenen.}
+\end{frame}
+
+
+% --- Latenzbudgets -------------------------------------------------
+\begin{frame}{Latenzbudgets in der Produktion}
+\vspace{-1ex}
+\begin{center}
+\begin{tikzpicture}[scale=0.82,transform shape,
+    lvl/.style={font=\footnotesize,align=center},
+    note/.style={font=\scriptsize,align=left,anchor=west,text width=3.4cm}]
+
+  % Pyramide: 4 Ebenen, von unten nach oben
+  % Ebene 1: Feld / Steuerung
+  \fill[grau2] (0,0) -- (7,0) -- (6.125,1.2) -- (0.875,1.2) -- cycle;
+  \node[lvl] at (3.5,0.6) {\textbf{Steuerung} (SPS, Antriebe)\\ µs -- ms};
+  % Ebene 2: Prozessüberwachung
+  \fill<1>[grau2!70] (0.875,1.2) -- (6.125,1.2) -- (5.25,2.4) -- (1.75,2.4) -- cycle;
+  \fill<2->[rot2] (0.875,1.2) -- (6.125,1.2) -- (5.25,2.4) -- (1.75,2.4) -- cycle;
+  \node[lvl] at (3.5,1.8) {\textbf{Überwachung} (Monitoring)\\ 100\,ms -- Sekunden};
+  % Ebene 3: Betriebsleitebene
+  \fill[grau2!50] (1.75,2.4) -- (5.25,2.4) -- (4.375,3.6) -- (2.625,3.6) -- cycle;
+  \node[lvl] at (3.5,3.0) {\textbf{MES}\\ Minuten};
+  % Ebene 4: Unternehmen
+  \fill[grau2!30] (2.625,3.6) -- (4.375,3.6) -- (3.5,4.8) -- cycle;
+  \node[lvl] at (3.5,4.05) {\textbf{ERP}\\ Std.};
+
+  % Erläuterungen rechts
+  \node[note] at (7.2,0.6) {Förderband stoppen, Greifer positionieren};
+  \node[note] at (7.2,1.8) {Schichtleitung Linie 3: Durchsatz, Stau, Ausschuss -- \emph{jetzt}};
+  \node[note] at (7.2,3.0) {Werkleitung Bochum: Schichten, Aufträge};
+  \node[note] at (7.2,4.1) {Vorstand: Reklamationen, Planung};
+
+  \draw[grau,-{Latex}] (-0.4,0) -- (-0.4,4.8) node[midway,rotate=90,above,font=\scriptsize] {Latenz wächst};
+
+  \onslide<2->{
+    \node[anchor=east,font=\small\bfseries,hsbo] at (0.7,1.8) {heute $\rightarrow$};
+  }
+\end{tikzpicture}
+\end{center}
+
+\onslide<2->{
+\kernaussage{Wir arbeiten heute auf der Überwachungsebene:\\ schnell genug, um rechtzeitig einzugreifen -- aber ohne harte Garantie.}
+}
+\end{frame}

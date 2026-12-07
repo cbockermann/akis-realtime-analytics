@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+aoi/fotos/
+aoi/erzeuge_assets.py

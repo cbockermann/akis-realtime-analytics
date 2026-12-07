@@ -1,0 +1,156 @@
+\def \iconscale {0.075}
+\def \icondist {2.35cm}
+\def \colHealth {\color{black!50}}
+\def \colEcom {\color{black!50}}
+\def \colIndustry {\color{black!50}}
+\def \colBanking {\color{black!50}}
+\def \colFinance {\color{black!50}}
+\def \colTransport {\color{black!50}}
+
+% \draw (-3,-3) rectangle (3,3);
+
+\fill[fill=black!4] (0,0) circle (3.5cm);
+
+\node at (60:\icondist) {
+	\includegraphics[scale=\iconscale]{slides/graphics/heart.pdf}
+};
+\node[anchor=west] at (54:3.05cm) {
+	\begin{tikzpicture}[scale=0.5,transform shape]
+		\node[anchor=west] at (0,0.5) {\colHealth\textbf{Gesundheitswesen}};
+		\onslide<1-|handout:1->{
+		\node[anchor=west] at (0,0) {\colHealth$\bullet$ Medical Image Analysis};
+		\node[anchor=west] at (0,-0.5) {\colHealth$\bullet$ Drug Discovery};
+		\node[anchor=west] at (0,-1) {\colHealth$\bullet$ Bioinformatics};
+		}
+	\end{tikzpicture}
+};
+
+
+\node at (120:\icondist) {
+	\includegraphics[scale=\iconscale]{slides/graphics/ecommerce.pdf}
+};
+\node[anchor=east] at (128:2.85cm) {
+	\begin{tikzpicture}[scale=0.5,transform shape]
+		\node[anchor=east] at (0,0.5) {\colEcom\textbf{E-Commerce / Retail}};
+		\onslide<1-|handout:1->{
+		\node[anchor=east] at (0,0) {\colEcom Identifying Customers $\bullet$};
+		\node[anchor=east] at (0,-0.5) {\colEcom Recommending Products $\bullet$};
+		\node[anchor=east] at (0,-1) {\colEcom Analyzing Reviews $\bullet$ };
+		\node[anchor=east] at (0,-1.5) {\color{black!50}Customer Segmentation $\bullet$ };
+		}
+	\end{tikzpicture}
+};
+
+%%
+%% industry 4.0
+%%
+\node at (180:\icondist) {
+	\includegraphics[scale=\iconscale]{slides/graphics/factory.pdf}
+};
+\node[anchor=east] at (182:2.85cm) {
+	\begin{tikzpicture}[scale=0.5,transform shape]
+		\node[anchor=east] at (0,0.5) {\colIndustry\textbf{Production Industry}};
+		\onslide<1-|handout:1->{		
+		\node[anchor=east] at (0,0) {\colIndustry Predictive Maintenance $\bullet$};
+		\node[anchor=east] at (0,-0.5) {\colIndustry Anomaly Detection $\bullet$};
+		\node[anchor=east] at (0,-1) {\colIndustry Supply Chain Optimization $\bullet$ };
+		}
+	\end{tikzpicture}
+};
+
+
+%%
+%% finance use cases
+%%
+\node at (240:\icondist) {
+	\includegraphics[scale=\iconscale]{slides/graphics/finance.pdf}
+};
+\node[anchor=east] at (230:2.75cm) {
+	\begin{tikzpicture}[scale=0.5,transform shape]
+		\node[anchor=east] at (0,0.5) {\colFinance\textbf{Finance}};
+		\onslide<1-|handout:1->{
+		\node[anchor=east] at (0,0) {\colFinance Algorithmic Trading $\bullet$};
+		\node[anchor=east] at (0,-0.5) {\colFinance Risk Analysis $\bullet$};
+		\node[anchor=east] at (0,-1) {\colFinance Customer Segmentation $\bullet$};
+		}
+	\end{tikzpicture}
+};
+
+%%
+%% banking use cases
+%%
+\node at (300:\icondist) {
+	\includegraphics[scale=\iconscale]{slides/graphics/bank.pdf}
+};
+\node[anchor=west] at (310:2.75cm) {
+	\begin{tikzpicture}[scale=0.5,transform shape]
+		\node[anchor=west] at (0,0.5) {\colBanking\textbf{Banking}};
+		\onslide<1-|handout:1->{
+		\node[anchor=west] at (0,0) {\colBanking $\bullet$ Fraud Detection};
+		\node[anchor=west] at (0,-0.5) {\colBanking $\bullet$ Credit Risk Modeling};
+		\node[anchor=west] at (0,-1) {\colBanking $\bullet$ Customer Lifetime Value};
+		}
+	\end{tikzpicture}
+};
+
+\node at (360:\icondist) {
+	\includegraphics[scale=\iconscale]{slides/graphics/truck.pdf}
+};
+\node[anchor=west] at (360:2.75cm) {
+	\begin{tikzpicture}[scale=0.5,transform shape]
+		\node[anchor=west] at (0,0.5) {\colTransport\textbf{Transport}};
+		\onslide<1-|handout:1->{
+		\node[anchor=west] at (0,0) {\colTransport$\bullet$ Self Driving Cards};
+		\node[anchor=west] at (0,-0.5) {\colTransport$\bullet$ Car Monitoring Systems};
+		\node[anchor=west] at (0,-1) {\colTransport$\bullet$ Enhancing Passenger Safety};
+		}
+	\end{tikzpicture}
+};
+
+
+\onslide<1-1 | handout:1>{
+	\node[rotate=0,scale=0.4] at (0:1.25cm) {
+		\color{black!20}\bf{\ttfamily 1100011011101}
+	};
+	\node[rotate=60,scale=0.4] at (60:1.325cm) {
+		\color{black!20}\bf{\ttfamily 10001101110100}
+	};
+	\node[rotate=300,scale=0.4] at (120:1.25cm) {
+		\color{black!20}\bf{\ttfamily 010001101110100}
+	};
+	\node[rotate=0,scale=0.4] at (180:1.2cm) {
+		\color{black!20}\bf{\ttfamily 010001101110100}
+	};
+	\node[rotate=-300,scale=0.4] at (240:1.25cm) {
+		\color{black!20}\bf{\ttfamily 1100011011101}
+	};
+	\node[rotate=-60,scale=0.4] at (300:1.25cm) {
+		\color{black!20}\bf{\ttfamily 1100011011101}
+	};
+	\node at (0,0) {
+		\includegraphics[scale=0.1]{slides/graphics/jotta-cloud.pdf}
+	};
+	\node at (0,-0.8) {
+		\color{hsbo}\textbf{Daten}
+	};
+}
+
+
+\onslide<2-|handout:2>{
+	\node at (0,0) {
+		\includegraphics[scale=0.1]{slides/graphics/artificial-intelligence.pdf}
+	};
+	\node[scale=0.75] at (0,-1) {
+		\color{blue2}\textbf{Data Science}
+	};
+	\node[scale=0.75] at (0.45,1.25) {
+		\color{blue1}\textbf{künstliche Intelligenz}
+	};
+	\node[scale=0.75] at (1,0.75) {
+		\color{blue0}\textbf{Data Mining}
+	};
+	\node[scale=0.75, text width=1.75cm, text centered] at (-1.25,0.7) {
+		\color{blue0}\textbf{Maschinelles Lernen}
+	};
+}
+

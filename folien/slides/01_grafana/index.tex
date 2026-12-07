@@ -1,0 +1,85 @@
+\section{Queen of Dashboards: Grafana}
+
+\begin{frame}{Grafana}
+\vspace{-2ex}
+\textbf{Daten-Dashboards mit Grafana}
+\begin{center}
+\includegraphics[scale=0.225]{slides/01_grafana/random-data-dashboard.png}
+\end{center}
+\end{frame}
+
+\begin{frame}{Grafana}
+\textbf{Grafana}
+
+\begin{tikzpicture}[overlay]
+\node[scale=0.2] at (9.5,.6) {
+	\includegraphics{graphics/grafana_logo.png}
+};
+\end{tikzpicture}
+
+\begin{itemize}
+	\item Open Source Web-Anwendung
+	\item Erstellung von Dashboards (Menge von Diagrammen)
+	\item Veröffentlicht 2014
+	\item Implementierung in Go
+	
+	\medskip
+
+	\item Automatischer Reload der Daten, Aktualisierung
+	\item API + Plugins zur Anbindung von Datenquellen
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Grafana}
+\vspace{-2ex}
+
+\begin{center}
+\includegraphics[scale=0.4]{graphics/grafana_ecosystem.png}
+\end{center}
+
+\end{frame}
+
+% \begin{frame}{Grafana Umgebungen}
+% \vspace{-2ex}
+% \textbf{Tools um Grafana}
+% \medskip
+
+% \begin{itemize}
+% 	\item Einsatz häufig mit Tools wie z.B. {\color{blau}Prometheus}
+% 	\item {\color{blau}Prometheus} ist ein Metric-Sammler für IT Infrastruktur
+
+% 	\bigskip
+
+% 	\item {\color{blau}Promtail} ist ein Log-File Collector Agent
+% 	\item Mit {\color{blau}Promtail} werden Logs an Grafana Loki gepusht
+
+% 	\bigskip
+
+% 	\item {\color{blau}Grafana Loki} ist ein Log-File Store
+% 	\item {\color{blau}Loki} sammelt und indiziert Logs für Grafana
+% \end{itemize}
+
+% \begin{center}
+% \begin{tikzpicture}
+% \node at (0,0) {
+% 	\includegraphics[scale=0.125]{graphics/prometheus_logo.png}
+% };
+
+% \node at (5,0) {
+% 	\includegraphics[scale=0.15]{graphics/loki_logo.png}
+% };
+% \end{tikzpicture}
+% \end{center}
+% \end{frame}
+
+
+% \begin{frame}{}
+% \begin{center}
+% \includegraphics{}
+% \end{center}
+% \end{frame}
+
+
+\input{slides/01_grafana/00_datasources}
+\input{slides/01_grafana/01_dashboards}

@@ -1,0 +1,185 @@
+  \begin{tikzpicture}[every node/.style={anchor=west, draw, rounded rectangle, align=left}, y=5mm, -stealth,
+                      level1/.style={top color=blue!80!gray!20, bottom color=gray!10},
+                      level2/.style={top color=green!80!darkgray!20, bottom color=gray!5},
+                      level3/.style={top color=red!80!gray!20, bottom color=gray!5},
+                      not_here/.style={top color=gray!30, bottom color=gray!5},
+  ]
+    %% labels
+    \begin{scope}[every node/.append style={level3}]
+      % root -> animal -> vertebrate ->
+      \node (bird)               at (0, 50) {bird};
+      \node (reptile)            at (0, 49) {reptile};
+      \node (amphibian)          at (0, 48) {amphibian};
+      \node [style={not_here}] (no vertebrate) at (0, 47) {not here};
+      
+      % root -> animal -> invertebrate ->
+      \node (insect)             at (0, 45+0.5) {insect};
+      \node (mollusk)            at (0, 44+0.5) {mollusk};
+      \node (arachnid)           at (0, 43+0.5) {arachnid};
+      \node [style={not_here}] (no invertebrate)    at (0, 42+0.5) {not here};
+      
+      % root -> animal -> domestic animal ->
+      \node (cat)                at (0, 40+1) {cat};
+      \node (working dog)        at (0, 39+1) {working dog};
+      \node (toy dog)       at (0, 38+1) {toy dog};
+      \node  [style={not_here}] (no domestic animal) at (0, 37+1) {not here};
+    \end{scope}
+    
+    \begin{scope}[every node/.append style={level3}]
+      % root -> artifact -> instrumentality ->
+      \node (instrument)         at (0, 35+1.5) {instrument};
+      \node (motor vehicle)      at (0, 34+1.5) {motor vehicle};
+      \node (furnishing)         at (0, 33+1.5) {furnishing};
+      \node  [style={not_here}] (no instrumentality)  at (0, 32+1.5) {not here};
+
+     % root -> artifact -> covering ->
+      \node (garment)            at (0, 30+2.0) {garment};
+      \node (floor cover)        at (0, 29+2.0) {floor cover};
+      \node (footwear) at (0, 28+2.0) {footwear};
+      \node  [style={not_here}] (no covering)  at (0, 27+2.0) {not here};
+     
+      % root -> artifact -> structure ->
+      \node (bridge)            at (0, 25+2.5) {bridge};
+      \node (housing)           at (0, 24+2.5) {housing};
+      \node (memorial)          at (0, 23+2.5) {memorial};
+      \node  [style={not_here}] (no structure)  at (0, 22+2.5) {not here};
+    \end{scope}
+      
+    \begin{scope}[every node/.append style={level3}]
+      % root -> food -> alimentation ->
+      \node (beverage)           at (0, 20+3.0) {beverage};
+      \node (dessert)          at (0, 19+3.0) {dessert};
+      \node (dish)          at (0, 18+3.0) {dish};
+      \node  [style={not_here}] (no alimentation)    at (0, 17+3.0) {not here};
+      
+      % root -> food -> fruit ->
+      \node (edible fruit)       at (0, 15+3.5) {edible fruit};
+      \node (seed)               at (0, 14+3.5) {seed};
+      \node (unedible fruit)               at (0, 13+3.5) {unedible fruit};
+      \node  [style={not_here}] (no fruit)  at (0, 12+3.5) {not here};
+      
+     % root -> food -> vegetable ->
+      \node (cruciferous)       at (0, 10+4) {cruciferous};
+      \node (peppers)               at (0, 9+4) {peppers};
+      \node (squash)               at (0, 8+4) {squash};
+      \node  [style={not_here}] (no vegetable)  at (0, 7+4) {not here};
+    \end{scope}
+    
+    
+    \begin{scope}[every node/.append style={level2}]
+      % root -> animal ->
+      \node (vertebrate)      at ($ (reptile.west)!0.5!(amphibian.west) + (left:3cm) $)           {vertebrate};
+      \node (invertebrate)    at ($ (mollusk.west)!0.5!(arachnid.west) + (left:3cm) $)            {invertebrate};
+      \node [rectangle, rounded corners=2mm] (domestic animal) at ($ (working dog.west)!0.5!(toy dog.west) + (left:3cm) $)                                    {domestic\\animal};
+      \node  [style={not_here}] (no animal)       at ($ (domestic animal.west) + (down:1.5cm) $)                        {not here};
+    \end{scope}
+    
+    \begin{scope}[every node/.append style={level2}]
+      % root -> artifact ->
+      \node (instrumentality)  at ($ (motor vehicle.west)!0.5!(furnishing.west) + (left:3cm) $) {instrumentality};
+      \node (covering)        at ($ (floor cover.west) !0.5!(footwear.west) +  (left:3cm) $)                            {covering};
+      \node (structure)        at ($ (housing.west) !0.5!(memorial.west) +  (left:3cm) $)                            {structure};
+      \node  [style={not_here}] (no artifact)     at ($ (structure.west) + (down:1.5cm) $)                               {not here};
+    \end{scope}
+      
+    \begin{scope}[every node/.append style={level2}]
+      % root -> food ->
+      \node (alimentation)    at ($ (dessert.west) !0.5!(dish.west) + (left:3cm) $)   {alimentation};
+      \node (fruit)           at ($ (seed.west) !0.5!(unedible fruit.west) + (left:3cm) $)    {fruit};
+      \node (vegetable)           at ($ (peppers.west) !0.5!(squash.west) + (left:3cm) $)    {vegetable};
+      \node  [style={not_here}] (no food)  at ($ (vegetable.west) + (down:1.5cm) $)  {not here};
+    \end{scope}
+     
+    
+    % root ->
+    \begin{scope}[every node/.append style={level1}]
+    \node [level1]   (animal)   at ($ (invertebrate.west)!0.5!(domestic animal.west) + (left:2.5cm) $) {animal};
+    \node [level1] (artifact) at ($ (covering.west)!0.5!(structure.west) + (left:2.5cm) $)                                {artifact};
+    \node [level1]     (food)     at ($ (fruit.west) !0.5!(vegetable.west)+ (left:2.5cm) $)                                   {food};
+    \end{scope}
+    % root
+    \node [top color=yellow!90!gray!30] (root)     at ($ (artifact.west) + (left:2.5cm) $) {root};
+
+    %% connections
+%     \draw (root.east) -- ++(right:1cm) |- (animal);
+%     \draw (root.east) -- (artifact);
+%     \draw (root.east) -- ++(right:1cm) |- (food);
+    % root ->
+%     \draw (root.east) to [out=40, in=230]  (animal.south west);
+    \draw (root.east) .. controls ($ (root.east) + (1.25, 0.1) $) and ($ (animal.south west) + (-1, -0.8) $) .. (animal.190);
+    \draw (root.east) to [out=0, in=180]   (artifact.west);
+    \draw (root.east) .. controls ($ (root.east) + (1.25, -0.1) $) and ($ (food.north west) + (-1.5, 0.8) $) .. (food.170);
+    
+    % root -> animal ->
+    \draw (animal.east) .. controls ($ (animal.east) + (1, 0.5) $) and ($ (vertebrate.south west) + (-1, -0.8) $) .. (vertebrate.190);
+    \draw (animal.east) to [out=5, in=210]  (invertebrate.190);
+    \draw (animal.east) to [out=0, in=155] (domestic animal.160);
+    \draw (animal.east) to [out=-30, in=150] (no animal.170);
+
+    % root -> artifact ->
+    \draw (artifact.east) to [out=40, in=220]  (instrumentality.190);
+    \draw (artifact.east) to [out=0, in=180]   (covering.west);
+    \draw (artifact.east) to [out=-3, in=160]   (structure.west);
+    \draw (artifact.east) to [out=-20, in=165] (no artifact.west);
+
+    % root -> food ->
+    \draw (food.east) to [out=20, in=200]  (alimentation.185);
+    \draw (food.east) to [out=0, in=180]   (fruit.west);
+    \draw (food.east) to [out=-5, in=180]   (vegetable.west);
+    \draw (food.east) to [out=-20, in=175] (no food.west);
+
+    
+    % root -> animal -> vertebrate ->
+    \draw (vertebrate.east) to [out=20, in=180]  (bird.west);
+    \draw (vertebrate.east) to [out=10, in=180]  (reptile.west);
+    \draw (vertebrate.east) to [out=-10, in=180] (amphibian.west);
+    \draw (vertebrate.east) to [out=-20, in=180] (no vertebrate.west);
+    
+    % root -> animal -> invertebrate ->
+    \draw (invertebrate.east) to [out=20, in=180]  (insect.west);
+    \draw (invertebrate.east) to [out=10, in=180]  (mollusk.west);
+    \draw (invertebrate.east) to [out=-10, in=180] (arachnid.west);
+    \draw (invertebrate.east) to [out=-20, in=180] (no invertebrate.west);
+    
+    % root -> animal -> domestic animal ->
+    \draw (domestic animal.east) to [out=20, in=180]  (cat.west);
+    \draw (domestic animal.east) to [out=10, in=180]   (working dog.west);
+    \draw (domestic animal.east) to [out=-10, in=180]   (toy dog.west);
+    \draw (domestic animal.east) to [out=-20, in=180] (no domestic animal.west);
+
+    % root -> artifact -> instrumentality ->
+    \draw (instrumentality.east) to [out=30, in=180]  (instrument.west);
+    \draw (instrumentality.east) to [out=4, in=180]  (motor vehicle.west);
+    \draw (instrumentality.east) to [out=-4, in=180] (furnishing.west);
+    \draw (instrumentality.east) to [out=-30, in=180] (no instrumentality.west);
+      
+    % root -> artifact -> covering ->
+    \draw (covering.east) to [out=5, in=180]  (garment.west);
+    \draw (covering.east) to [out=0, in=180]   (floor cover.west);
+    \draw (covering.east) to [out=-5, in=180]   (footwear.west);
+    \draw (covering.east) to [out=-10, in=180] (no covering.west);
+    
+    % root -> artifact -> structure ->
+    \draw (structure.east) to [out=5, in=180]  (bridge.west);
+    \draw (structure.east) to [out=0, in=180]   (housing.west);
+    \draw (structure.east) to [out=-5, in=180]   (memorial.west);
+    \draw (structure.east) to [out=-10, in=180] (no structure.west);
+      
+    % root -> food -> alimentation ->
+    \draw (alimentation.east) to [out=20, in=180]  (beverage.west);
+    \draw (alimentation.east) to [out=0, in=180]   (dessert.west);
+    \draw (alimentation.east) to [out=-10, in=180]   (dish.west);
+    \draw (alimentation.east) to [out=-20, in=180] (no alimentation.west);
+      
+    % root -> food -> fruit ->
+    \draw (fruit.east) to [out=5, in=180]  (edible fruit.west);
+    \draw (fruit.east) to [out=0, in=180]   (seed.west);
+    \draw (fruit.east) to [out=-5, in=180]   (unedible fruit.west);
+    \draw (fruit.east) to [out=-10, in=180] (no fruit.west);
+    
+    % root -> food -> vegetable ->
+    \draw (vegetable.east) to [out=5, in=180]  (cruciferous.west);
+    \draw (vegetable.east) to [out=0, in=180]   (peppers.west);
+    \draw (vegetable.east) to [out=-5, in=180]   (squash.west);
+    \draw (vegetable.east) to [out=-10, in=180] (no vegetable.west);
+  \end{tikzpicture}

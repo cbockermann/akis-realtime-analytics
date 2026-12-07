@@ -1,0 +1,84 @@
+\mode<presentation>
+
+\definecolor{darkred}{rgb}{0.8,0,0}
+
+\definecolor{blue0}{RGB}{102,179,255}
+\definecolor{blue1}{RGB}{204,230,255}
+\definecolor{blue2}{RGB}{77,136,255}
+\definecolor{ce6f7ff}{RGB}{230,247,255}
+
+\definecolor{hsbo}{RGB}{210,42,33}
+%\definecolor{mainBackground}{RGB}{56,56,56}
+% \definecolor{dunkelblau}{RGB}{35,43,58}
+% \definecolor{wdhBG}{RGB}{35,43,58}
+\definecolor{wdhBG}{RGB}{58,58,58}
+
+\definecolor{rot}{RGB}{210,42,33}
+\definecolor{rot0}{RGB}{210,42,33}
+\definecolor{rot1}{RGB}{243,103,104}
+\definecolor{rot2}{RGB}{243,201,199}
+
+\definecolor{grau}{RGB}{128,128,128}
+\definecolor{grau0}{RGB}{128,128,128}
+\definecolor{grau1}{RGB}{192,192,192}
+\definecolor{grau2}{RGB}{223,223,223}
+
+\definecolor{blau}{RGB}{77,136,255}
+\definecolor{blau0}{RGB}{77,136,255}
+\definecolor{blau1}{RGB}{102,179,255}
+\definecolor{blau2}{RGB}{210,225,253}
+%\definecolor{blau2}{RGB}{204,230,255}
+
+
+\setbeamercolor{footline}{fg=white,bg=wdhBG}
+
+\setbeamercolor{structure}{fg=blau,bg=white}
+\setbeamercolor{footline}{fg=white,bg=wdhBG}
+\setbeamercolor{footlineWDH}{fg=white,bg=wdhBG}
+\setbeamercolor{normal text}{fg=black!70}
+
+\setbeamercolor{section in toc}{fg=black,bg=white}
+\setbeamercolor{alerted text}{fg=blau}
+%\setbeamercolor*{palette primary}{fg=darkred!60!black,bg=gray!30!white}
+\setbeamercolor*{palette primary}{fg=white,bg=grau}
+
+\setbeamercolor*{palette secondary}{fg=darkred!70!black,bg=gray!15!white}
+\setbeamercolor*{palette tertiary}{bg=darkred!80!black,fg=gray!10!white}
+\setbeamercolor*{palette quaternary}{fg=darkred,bg=gray!5!white}
+
+\setbeamercolor*{sidebar}{fg=darkred,bg=gray!15!white}
+
+\setbeamercolor*{palette sidebar primary}{fg=darkred!10!black}
+\setbeamercolor*{palette sidebar secondary}{fg=white}
+\setbeamercolor*{palette sidebar tertiary}{fg=darkred!50!black}
+\setbeamercolor*{palette sidebar quaternary}{fg=gray!10!white}
+
+%\setbeamercolor*{titlelike}{parent=palette primary}
+\setbeamercolor{titlelike}{parent=palette primary,fg=white}
+\setbeamercolor{frametitle}{bg=wdhBG}
+\setbeamercolor{frametitleWDH}{bg=wdhBG}
+\setbeamercolor{frametitle right}{bg=gray!60!white}
+
+\setbeamercolor*{separation line}{}
+\setbeamercolor*{fine separation line}{}
+
+\setbeamercolor{item}{parent=local structure,fg=black!40}
+\setbeamercolor{subitem}{parent=item}
+\setbeamercolor{subsubitem}{parent=subitem}
+
+
+\defbeamertemplate{itemize item}{hsbo-gray}
+{\scriptsize\raise1.25pt\hbox{\donotcoloroutermaths$\bullet$}}
+
+\defbeamertemplate{itemize subitem}{hsbo-gray}
+{\scriptsize\raise1.25pt\hbox{\donotcoloroutermaths$\bullet$}}
+
+\defbeamertemplate{itemize subsubitem}{hsbo-gray}
+{\scriptsize\raise1.25pt\hbox{\donotcoloroutermaths$\bullet$}}
+
+
+\setbeamertemplate{itemize item}[hsbo-gray]
+\setbeamertemplate{itemize subitem}[hsbo-gray]
+\setbeamertemplate{itemize subsubitem}[hsbo-gray]
+\mode
+<all>

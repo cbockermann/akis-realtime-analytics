@@ -1,0 +1,232 @@
+
+
+\begin{frame}{Analyse von Besucherzahlen}
+\vspace{-2ex}
+\textbf{Beispiel: {\color{blau}Analyse von Studierenden-Zahlen}}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.75,transform shape]
+\node at (0,0) {
+	\includegraphics[scale=0.4]{graphics/student-counter-ds.png}
+};
+
+\node[align=left,scale=1] at (0,-3.25) {
+	{\ttfamily \{id:252,date:'2022-12-06 09:47',room:'AW-01-39',value:+1\}}\\
+};
+\end{tikzpicture}
+\end{center}
+\pause
+
+\vspace{-2ex}
+\textbf{\color{blau}Ziele:}
+\begin{itemize}
+	\item Echtzeit-Darstellung der Raumbelegung
+	\item Möglichkeit zur Analyse historischer Daten
+\end{itemize}
+
+\end{frame}
+
+
+
+\begin{frame}{Analyse von Besucherzahlen}
+\textbf{Beispiel: {\color{blau}Analyse von Studierenden-Zahlen}}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.75,transform shape]
+\node at (0,0) {
+	\includegraphics[scale=0.25]{graphics/student-counter-ds.png}
+};
+
+\node[align=left,scale=0.75] at (6.75,-.135) {
+	{\ttfamily \{id:252,date:'2022-12-06 09:47',room:'AW-01-39',value:+1\}}\\
+	{\ttfamily \{id:253,date:'2022-12-06 09:48',room:'AW-01-39',value:-1\}}\\
+	{\ttfamily \{id:254,date:'2022-12-06 09:51',room:'AW-01-39',value:+1\}}\\
+	{\ttfamily \{id:255,date:'2022-12-06 09:51',room:'AW-01-39',value:+1\}}\\
+	{\ttfamily \{id:256,date:'2022-12-06 09:51',room:'AW-01-39',value:+1\}}\\
+	{\ttfamily \{id:258,date:'2022-12-06 09:52',room:'AW-01-39',value:+1\}}
+};
+
+\onslide<2->{
+\draw[ultra thick,black!20,->] (0,-1.35) -- (0,-3) -- (2,-3);
+\node[rectangle,thick,inner sep=2ex,rounded corners=0.25ex,draw=black!40] at (3,-3) {\textbf{MQTT}};
+\node[scale=0.75] at (3,-4) {Broker};
+}
+
+\onslide<3->{
+\draw[ultra thick,black!20,->] (4,-3) -- (7.25,-3);
+\node at (8,-3) {
+	\includegraphics[scale=1]{graphics/database.pdf}
+};
+\node[scale=0.75,align=center] at (8.1,-4.5) {
+	Datenbank \\
+	(= historischer Speicher)
+};
+
+\node[rectangle,draw=black!40,fill=white,scale=0.75] at (5.625,-3) {Writer};
+}
+
+\end{tikzpicture}
+
+\end{center}
+
+
+\vfill
+
+%\hfill\tiny{Annahme: Genügend Räume sind mit einem Zähler versehen.}
+\end{frame}
+
+
+
+
+
+
+\begin{frame}{Analyse von Besucherzahlen}
+\textbf{Beispiel: {\color{blau}Analyse von Studierenden-Zahlen}}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.75,transform shape]
+\node at (0,0) {
+	\includegraphics[scale=0.25]{graphics/student-counter-ds.png}
+};
+
+
+
+\draw[ultra thick,black!20,->] (0,-1.35) -- (0,-3) -- (2,-3);
+\node[scale=0.75] at (3,-4) {Broker};
+
+\draw[ultra thick,black!20,->] (4,-3) -- (7.25,-3);
+\node (D) at (8,-3) {
+	\includegraphics[scale=1]{graphics/database.pdf}
+};
+\node[scale=0.75] at (8.1,-4) {
+	Datenbank
+};
+
+\node[rectangle,draw=black!40,fill=white,scale=0.75] at (5.625,-3) {Writer};
+
+% \node[align=left,scale=0.75] (G) at (8,.5) {
+% 	\includegraphics[scale=0.25]{slides/graphics/grafana-screenshot.png}
+% };
+% \draw[ultra thick,black!20,<->] (G) -- (D);
+
+
+\node[rectangle,draw=black!40,fill=white,scale=0.75] (A) at (6,-1) {Aggregator};
+\draw[ultra thick,black!20,->,shorten >=0.25ex] (4,-2.75) -- (4.5,-2.75) -- (4.5,-1) -- (A);
+\node[rectangle,fill=white,thick,inner sep=2ex,rounded corners=0.25ex,draw=black!40] (B) at (3,-3) {\textbf{MQTT}};
+
+\node at (7,1) {
+\begin{tikzpicture}[yscale=0.75]
+\input{graphics/in-memory-data}
+\end{tikzpicture}
+};
+
+\end{tikzpicture}
+
+\end{center}
+\end{frame}
+
+
+
+\begin{frame}[fragile]{Analyse von Besucherzahlen}
+
+\textbf{Nachrichtenverarbeitung im Aggregator}
+\medskip
+
+\begin{python}
+def on_message(client, userdata, msg):
+    print(f"message from `{msg.topic}` topic")
+  	global counts
+    data = loads(msg.payload.decode())
+    room = data['room']
+    
+    if room not in counts:
+       	counts[room] = 1
+    else:
+        counts['room'] = counts['room'] + 1
+\end{python}
+\end{frame}
+
+
+\begin{frame}[fragile]{Analyse von Besucherzahlen}
+
+\textbf{Kanal/Topic abonnieren und verarbeiten}
+
+\begin{python}
+# Topic, auf dem Messwerte publiziert werden
+topic = 'counts'
+
+mqtt.subscribe(topic)
+mqtt.on_message = on_message
+
+mqtt.loop_forever()
+\end{python}
+\end{frame}
+
+
+\begin{frame}{MQTT}
+\vspace{-2ex}
+\textbf{MQTT - {\color{blau}Message Queuing Telemetry Transport}}
+
+\begin{itemize}
+	\item {\em leichtgewichtiges} Kommunikationsprotokoll
+	\item Publish-Subscriber Modell (Kanäle)
+	\item geeignet für eingebettete Systeme, Industrie-Anlagen,...
+\end{itemize}
+\begin{center}
+\includegraphics[scale=0.4]{slides/graphics/mqtt-pub-sub.jpg}
+\end{center}
+\end{frame}
+
+
+
+\begin{frame}{Analyse von Besucherzahlen}
+\textbf{Anderer Broker: {\color{blau}Apache Kafka}}
+\begin{tikzpicture}[overlay]
+\node at (4,-.35) {
+	\includegraphics[scale=0.8]{graphics/apache_kafka.pdf}
+};
+\end{tikzpicture}
+\medskip
+\begin{itemize}
+	\item Hoch-Skalierbarer Message Broker
+	\item Clusterfähig (hochverfügbar)
+	\item Entwickelt bei LinkedIn, Open Source
+\end{itemize}
+
+\medskip
+
+\tikzstyle{offset}=[scale=0.75]
+\begin{center}
+\begin{tikzpicture}[scale=0.75,transform shape]
+\node (C) at (-3,-0.5) {
+	\includegraphics[scale=0.1]{graphics/student-counter-ds.png}
+};
+\node at (-3,-2) {
+	\textbf{Producer}
+};
+\node[rectangle,minimum height=1cm,draw=black] (A) at (8.5,-.5) {
+	Aggregator
+};
+\node at (8.5,-2) {
+	\textbf{Consumer}
+};
+\draw[ultra thick,black!20,->,shorten >=1ex] (C) -- (0,-.5);
+\draw[ultra thick,black!20,->,shorten >=1ex] (5,-.5) -- (A);
+
+\node[anchor=south west] at (-1.25,0.25) {\textbf{Topic: {\color{blau}counts}} };
+\draw (-1.25,0.25) rectangle (6.25,-2.25);
+\draw (0,0) grid (5,-1);
+\node[offset] at (4.5,-1.25) {0};
+\node[offset] at (3.5,-1.25) {1};
+\node[offset] at (2.5,-1.25) {2};
+\node[offset] at (1.5,-1.25) {3};
+\node[offset] at (0.5,-1.25) {4};
+\node at (2.5,-1.75) {Offsets};
+\end{tikzpicture}
+
+\pause
+\medskip
+
+\footnotesize{Nachrichten im Topic werden\\ temporär gespeichert (z.B. 1 Monat)}
+\end{center}
+\end{frame}

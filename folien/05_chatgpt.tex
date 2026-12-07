@@ -1,0 +1,156 @@
+% !TEX root =  vdi_2024_01_18.tex
+
+\section{Wie lernt ChatGPT?}
+\begin{frame}[plain]{}
+\begin{tikzpicture}[overlay]
+  \node [anchor=north west] at (-2.4,.7)[opacity=1,inner sep=0pt]{%
+    \includegraphics[scale=0.285]{graphics/ChatGPT.jpeg}};
+
+  \node[anchor=east] at (12,0.25) { \includegraphics[scale=0.15]{slides/graphics/hsbo.pdf}};
+
+  \begin{scope}[shift={(3.5,-7.5)}]
+  \fill[fill=black,opacity=0.8] (0,-0.25) rectangle (9,1.25);
+    \node[scale=2] at (4.5,0.5) {\color{white}Wie lernt ChatGPT?};
+  \end{scope}
+
+\end{tikzpicture}%
+\end{frame}
+
+\begin{frame}{Wie lernt ChatGPT?}
+\begin{tikzpicture}[remember picture, overlay]
+  \node [anchor=north west] at (-2.4,1.27)[opacity=0.1,inner sep=0pt]{%
+    \includegraphics[scale=0.243]{graphics/ChatGPT.jpeg}};
+\end{tikzpicture}%
+\vspace*{-8mm}
+
+\begin{itemize}
+\item Neuronales Netz
+\item 175 Milliarden Parameter
+\item Verschiedene Ebenen, die unterschiedliche Aufgaben ausführen
+\pause
+\item Klassifikation mit Textbeispielen zum Lernen
+\begin{description}
+\item [Beispiel:] "{}Das Konzert war großartig."{}
+\item [Klasse:] "{}positive Stimmung"{}
+\end{description}
+\pause
+\item Bestärkendes Lernen aus Interaktion
+\begin{description}
+\item [Benutzer:] "{}Deine vorherige Antwort war hilfreich."{}
+\item [Verstärkung:] Positives Signal, um die Modellgewichtungen anzupassen.
+\end{description}
+\end{itemize} 
+\end{frame}
+
+
+\begin{frame}{Lerndaten für ChatGPT 1}
+\begin{tikzpicture}[remember picture, overlay]
+  \node [anchor=north west] at (-2.4,1.27)[opacity=0.1,inner sep=0pt]{%
+    \includegraphics[scale=0.243]{graphics/ChatGPT.jpeg}};
+\end{tikzpicture}%
+\vspace*{-8mm}
+
+\begin{itemize}
+\item \alert{Zusammenstellung von Datensätzen}
+
+Ein Team von Datenwissenschaftlern sammelt Daten aus verschiedenen Quellen (Büchern, Artikel, Websites, \ldots). Diese Daten werden dann in Eingabe-Ausgabe-Paare strukturiert.
+\pause
+\item \alert{Crowdsourcing}
+
+Mitarbeiter mit spezifischen Aufgaben erstellen Datensätze. Zum Beispiel übersetzen sie Sätze, klassifizieren Stimmungen  oder generieren Antworten auf bestimmte Fragen.
+\end{itemize} 
+\end{frame}
+
+\begin{frame}{Lerndaten für ChatGPT 2}
+\begin{tikzpicture}[remember picture, overlay]
+  \node [anchor=north west] at (-2.4,1.27)[opacity=0.1,inner sep=0pt]{%
+    \includegraphics[scale=0.243]{graphics/ChatGPT.jpeg}};
+\end{tikzpicture}%
+\vspace*{-8mm}
+
+\begin{itemize}
+\item  \alert{Paraphrasen}
+
+Um Vielfalt im Training zu gewährleisten, können Sätze paraphrasiert werden, um ähnliche Bedeutungen beizubehalten. Dies hilft dem Modell, flexibel auf unterschiedliche Formulierungen zu reagieren.
+\pause
+
+\item \alert{Vorherige Interaktionen mit Modellen}
+
+Daten können auch aus vorherigen Interaktionen mit Modellen wie ChatGPT selbst stammen. Dieses verstärkte Lernen ermöglicht es dem Modell, aus echten Benutzerinteraktionen zu lernen.
+
+\end{itemize} 
+\end{frame}
+
+\begin{frame}{Struktur des ChatGPT-Netzes}
+\vspace*{-8mm}
+\begin{center}
+Deep Learning
+\end{center}
+
+\begin{tikzpicture}
+  \node [anchor=north west] at (0,0)[opacity=1,inner sep=0pt]{%
+    \includegraphics[scale=0.243]{graphics/DeepLearning.jpeg}};
+\end{tikzpicture}%
+\end{frame}
+
+\begin{frame}{Struktur des ChatGPT-Netzes 1}
+\begin{tikzpicture}[remember picture, overlay]
+  \node [anchor=north west] at (-2.4,1.27)[opacity=0.1,inner sep=0pt]{%
+    \includegraphics[scale=0.243]{graphics/ChatGPT.jpeg}};
+\end{tikzpicture}%
+\vspace*{-8mm}
+
+\begin{itemize}
+\item  \alert{Eingabe: Tokenisierung}
+
+Der Text wird in kleinere Einheiten, sogenannte Tokens, aufgeteilt. Ein Token könnte ein Wort oder ein Teil eines Wortes sein.
+\pause
+
+\item  \alert{Embedding-Schicht:}
+
+Jedes Token wird in einen Vektor umgewandelt, der den semantischen Inhalt des Tokens repräsentiert. Diese Vektoren werden als Embeddings bezeichnet.
+
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Struktur des ChatGPT-Netzes 2}
+\begin{tikzpicture}[remember picture, overlay]
+  \node [anchor=north west] at (-2.4,1.27)[opacity=0.1,inner sep=0pt]{%
+    \includegraphics[scale=0.243]{graphics/ChatGPT.jpeg}};
+\end{tikzpicture}%
+\vspace*{-8mm}
+
+\begin{itemize}
+\item  \alert{Encoder-Schichten:}
+
+Die Embeddings werden durch mehrere Encoder-Schichten geschickt. Jede Schicht besteht aus zwei Hauptkomponenten: Multi-Head Attention und Feedforward Neural Networks.
+Die Multi-Head Attention erlaubt dem Modell, verschiedene Teile des Textes zu berücksichtigen und Zusammenhänge zu verstehen.
+Das Feedforward Neural Network verarbeitet die Ergebnisse der Attention-Schicht weiter.
+\pause
+
+\item  \alert{Decoder-Schichten (falls anwendbar):}
+
+In einigen Varianten der Transformer-Architektur gibt es auch Decoder-Schichten. Diese werden verwendet, wenn das Modell für Aufgaben wie maschinelles Übersetzen eingesetzt wird.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Struktur des ChatGPT-Netzes 3}
+\begin{tikzpicture}[remember picture, overlay]
+  \node [anchor=north west] at (-2.4,1.27)[opacity=0.1,inner sep=0pt]{%
+    \includegraphics[scale=0.243]{graphics/ChatGPT.jpeg}};
+\end{tikzpicture}%
+\vspace*{-8mm}
+
+\begin{itemize}
+\item  \alert{Ausgabe: Softmax-Funktion:}
+
+Die Ausgabe wird durch eine Softmax-Aktivierungsfunktion geschickt, die Wahrscheinlichkeiten für jedes mögliche Token in der Ausgabesequenz erzeugt.
+\pause
+
+\item  \alert{Sampling oder Greedy Decoding:}
+
+Für die Generierung von Text wählt das Modell Tokens basierend auf den Wahrscheinlichkeiten aus. Dies kann durch Sampling (zufällig) oder Greedy (deterministisch/gierig) Decoding erfolgen, abhängig von der spezifischen Anwendung.
+
+\end{itemize}
+\end{frame}

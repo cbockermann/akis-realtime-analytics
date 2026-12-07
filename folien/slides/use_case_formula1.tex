@@ -1,0 +1,115 @@
+
+\begin{frame}[plain]
+\begin{tikzpicture}[overlay]
+  \node[anchor=north west,inner sep=0pt] at (-3.8,1) {
+  	\includegraphics[scale=0.35]{slides/graphics/formel1-background.jpg}
+  };
+  \node[anchor=east] at (12,0.25) { \includegraphics[scale=0.15]{slides/graphics/hsbo.pdf}};
+
+\onslide<2-|handout:1>{
+  \begin{scope}[shift={(3.5,-7.5)}]
+	\fill[fill=black,opacity=0.8] (0,-0.25) rectangle (9,1.25);
+  	\node[scale=2] at (4.5,0.5) {\color{white}Echtzeitdaten?};
+  \end{scope}
+}
+\end{tikzpicture}
+\end{frame}
+
+
+\begin{frame}[plain]
+\begin{tikzpicture}[overlay]
+  \node[anchor=north west,inner sep=0pt] at (-0.8,0.75) {
+  	\includegraphics[scale=0.22]{slides/graphics/formel1-sensoren.png}
+  };
+  \node[anchor=east] at (12,0.25) { \includegraphics[scale=0.15]{slides/graphics/hsbo.pdf}};
+
+% \onslide<2-|handout:1>{
+%   \begin{scope}[shift={(3.5,-7.5)}]
+% 	\fill[fill=black,opacity=0.8] (0,-0.25) rectangle (9,1.25);
+%   	\node[scale=2.5] at (4.5,0.5) {\color{white}Data Science?};
+%   \end{scope}
+% }
+\end{tikzpicture}
+\end{frame}
+
+
+
+\begin{frame}[plain]
+\begin{tikzpicture}[overlay]
+\node at (4,-4.12){
+	\includegraphics[height=\paperheight]{slides/graphics/formel1-background.jpg}
+};
+	\node[anchor=east] at (12,0.25) { \includegraphics[scale=0.15]{slides/graphics/hsbo.pdf}};
+\end{tikzpicture}
+
+\begin{tikzpicture}
+\node at (0,0.5) {\ };
+\begin{scope}[shift={(0,0)}]
+	\fill[white,opacity=0.9] (0,0) rectangle (11,-4);
+	\node[anchor=north west,scale=0.9] at (0, -0.5) {\vbox{\Large
+    {\begin{varwidth}{\textwidth}\begin{itemize}
+        \item 240 Sensoren, teilw. hohe Sampling Raten
+        \item ATLAS Funksystem für Echtzeitdaten
+        \begin{itemize}
+        	\item \Large{Regelüberwachung} (FIA)
+        	\item Datenanalyse der Rennställe (Echtzeit)
+        \end{itemize}
+        \item > 2 GB Daten pro Auto {\em pro Runde}
+    \end{itemize}\end{varwidth}}
+	}};
+\end{scope}
+
+\onslide<2-|handout:1>{
+\begin{scope}[shift={(0,1.5)}]
+	\fill[white,opacity=0.9] (0,-6) rectangle (11,-8.5);
+		\node[anchor=west,scale=0.9] at (0, -7.25) {\vbox{\Large
+    {\begin{varwidth}{\textwidth}\begin{itemize}
+        \item Vorhersage: Reifen/Material-Ermüdung
+        \item Erkennung von Leistungsverlust
+        \item Optimierung durch Echtzeitanalyse!
+    \end{itemize}\end{varwidth}}
+	}};
+	\node at (9.875,-7.25) {
+		\includegraphics[scale=0.0275]{slides/graphics/formel1-clock.png}
+	};
+\end{scope}
+}
+
+\node[anchor=east,scale=0.5] at (11.75,-7.35) {\color{black!10}https://www.computerwoche.de/a/it-in-der-formel-1,3213160};
+\node[anchor=east,scale=0.5] at (11.75,-7.65) {\color{black!10}https://gigaom.com/2013/05/29/formula-1-racing-changes-pose-big-data-challenge/};
+\node[anchor=east,scale=0.5] at (11.75,-7.95) {\color{black!10}https://www.intel.co.uk/content/www/uk/en/it-management/cloud-analytic-hub/big-data-powers-f1.html};
+\end{tikzpicture}
+
+\end{frame}
+
+
+
+
+
+\begin{frame}[plain]
+\begin{tikzpicture}[overlay]
+\node at (6,-4.12){
+  \includegraphics[height=\paperheight]{slides/graphics/formel1-video.png}
+};
+  \node[anchor=east] at (12,0.25) { \includegraphics[scale=0.15]{slides/graphics/hsbo.pdf}};
+\end{tikzpicture}
+
+\pause
+
+\begin{tikzpicture}
+\node at (0,2) {\ };
+\begin{scope}[shift={(0,-1)}]
+  \fill[white,opacity=1] (0,0) rectangle (11,-3.75);
+  \node[] at (2,-1.5) {
+    \includegraphics[scale=0.125]{slides/graphics/logo_youtube.pdf}
+  };
+  \node[anchor=west,scale=1.25,align=center] at (4, -1.5) {Video auf YouTube:};
+
+  \node[scale=1.25] at (5.5,-2.75) {
+   {\ttfamily https://youtu.be/0sR5oCIfXDI}
+   };
+\end{scope}
+
+\end{tikzpicture}
+
+\end{frame}

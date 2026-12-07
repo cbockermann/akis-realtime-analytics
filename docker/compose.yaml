@@ -1,0 +1,186 @@
+# AKIS Seminar -- Echtzeit-Stack der Ruhrplatine AG
+#
+#   docker compose up -d          (im Ordner docker/, oder: make stack-up)
+#
+#   MQTT        localhost:1883      (Websockets: 9001)
+#   Kafka       localhost:9094      (im Docker-Netz: kafka:9092)
+#   Kafka-UI    http://localhost:8080
+#   InfluxDB    http://localhost:8086
+#   Grafana     http://localhost:3000   (anonym lesend, admin s. .env)
+#   MinIO       http://localhost:9090   (Bildablage für AOI-Bilder, Zugang s. .env)
+#
+# Datenfluss:
+#   RFID (M5Stack) --MQTT--> mosquitto --+--> telegraf --------> influxdb --> grafana
+#                                        +--> mqtt-kafka ------> kafka   --> kafka-ui
+#                                        +--> bestand, durchlaufzeit --MQTT (kpi/...)--+
+#   AOI-Kamera (Raspberry Pi) --MQTT (aoi/bild | aoi/ergebnis)--> aoi --MQTT (kpi/aoi_...)--+
+#                             --S3 (nur NIO-Bilder, Modus hybrid)--> minio
+#                                                                                      v
+#                                                                     telegraf --> influxdb
+#
+# Zugangsdaten stehen in docker/.env (nur für die lokale Demo gedacht).
+
+name: akis
+
+x-python: &python
+  build:
+    context: ./linie
+  image: akis/linie:latest
+  restart: unless-stopped
+  depends_on: [mosquitto]
+  environment:
+    FELD_TAG: ${FELD_TAG:-uuid}
+    FELD_READER: ${FELD_READER:-station_id}
+    FELD_TS: ${FELD_TS:-time}
+
+services:
+
+  # --- Messaging ------------------------------------------------------------
+
+  mosquitto:
+    image: eclipse-mosquitto:2
+    restart: unless-stopped
+    ports:
+      - "1883:1883"
+      - "9001:9001"
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - mosquitto-data:/mosquitto/data
+
+  kafka:
+    image: apache/kafka:4.0.0
+    restart: unless-stopped
+    ports:
+      - "9094:9094"
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093,EXTERNAL://:9094
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,EXTERNAL://localhost:9094
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_NUM_PARTITIONS: 3              # wie auf der Folie: P0, P1, P2
+      KAFKA_LOG_RETENTION_HOURS: 168       # 7 Tage
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+
+  kafka-ui:
+    image: ghcr.io/kafbat/kafka-ui:latest
+    restart: unless-stopped
+    depends_on: [kafka]
+    ports:
+      - "8080:8080"
+    environment:
+      KAFKA_CLUSTERS_0_NAME: ruhrplatine
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:9092
+
+  # --- Speichern und Sehen ----------------------------------------------------
+
+  influxdb:
+    image: influxdb:2.7
+    restart: unless-stopped
+    ports:
+      - "8086:8086"
+    environment:
+      DOCKER_INFLUXDB_INIT_MODE: setup
+      DOCKER_INFLUXDB_INIT_USERNAME: ${INFLUX_USER}
+      DOCKER_INFLUXDB_INIT_PASSWORD: ${INFLUX_PASSWORD}
+      DOCKER_INFLUXDB_INIT_ORG: ${INFLUX_ORG}
+      DOCKER_INFLUXDB_INIT_BUCKET: ${INFLUX_BUCKET}
+      DOCKER_INFLUXDB_INIT_RETENTION: 30d
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: ${INFLUX_TOKEN}
+    volumes:
+      - influxdb-data:/var/lib/influxdb2
+
+  telegraf:
+    image: telegraf:1.32
+    restart: unless-stopped
+    depends_on: [mosquitto, influxdb]
+    environment:
+      INFLUX_TOKEN: ${INFLUX_TOKEN}
+      INFLUX_ORG: ${INFLUX_ORG}
+      INFLUX_BUCKET: ${INFLUX_BUCKET}
+    volumes:
+      - ./telegraf/telegraf.conf:/etc/telegraf/telegraf.conf:ro
+
+  grafana:
+    image: grafana/grafana-oss:11.3.0
+    restart: unless-stopped
+    depends_on: [influxdb]
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_USER}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD}
+      GF_AUTH_ANONYMOUS_ENABLED: "true"        # Studierende sehen das Dashboard ohne Login
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/linie.json
+      INFLUX_TOKEN: ${INFLUX_TOKEN}
+      INFLUX_ORG: ${INFLUX_ORG}
+      INFLUX_BUCKET: ${INFLUX_BUCKET}
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+
+  minio:
+    image: minio/minio:latest
+    restart: unless-stopped
+    command: ["server", "/data", "--console-address", ":9090"]
+    ports:
+      - "9000:9000"       # S3-API
+      - "9090:9090"       # Web-Konsole (9001 ist schon Websockets von mosquitto)
+    environment:
+      MINIO_ROOT_USER: ${MINIO_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_PASSWORD}
+    volumes:
+      - minio-data:/data
+
+  # --- Brücken und Operatoren (Python, linie/) ----------------------------------
+
+  mqtt-kafka:
+    <<: *python
+    depends_on: [mosquitto, kafka]
+    command: ["python", "mqtt_kafka.py", "--broker", "mosquitto", "--kafka", "kafka:9092"]
+
+  bestand:
+    <<: *python
+    command: ["python", "bestand.py", "--broker", "mosquitto", "--prefix", "ruhrplatine/+/+", "-q"]
+
+  durchlaufzeit:
+    <<: *python
+    command: ["python", "durchlaufzeit.py", "--broker", "mosquitto", "--prefix", "ruhrplatine/+/+", "-q"]
+
+  aoi:
+    <<: *python
+    command: ["python", "aoi_auswertung.py", "--broker", "mosquitto", "--prefix", "ruhrplatine/+/+", "-q"]
+
+  # --- Optional: Demo-Generator (simulierte Linien) ---------------------------
+  #   docker compose --profile demo up -d
+  # Jede Station = eigenes "M5Stack-Modul" mit eigener MQTT-Verbindung.
+  # Linien in generator/fabrik.yaml, Steuerung per MQTT: <firma>/<werk>/<linie>/sim/set
+
+  generator:
+    <<: *python
+    profiles: [demo]
+    command: ["python", "generator.py", "--broker", "mosquitto", "--config", "/config/fabrik.yaml",
+              "--minio", "minio:9000"]
+    depends_on: [mosquitto, minio]
+    environment:
+      MINIO_USER: ${MINIO_USER}
+      MINIO_PASSWORD: ${MINIO_PASSWORD}
+    volumes:
+      - ./generator:/config:ro
+
+volumes:
+  mosquitto-data:
+  kafka-data:
+  influxdb-data:
+  grafana-data:
+  minio-data:

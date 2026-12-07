@@ -1,0 +1,188 @@
+
+
+\begin{frame}[plain]
+\begin{tikzpicture}[overlay]
+  \node[anchor=north west,inner sep=0pt] at (-0.8,0.7) {
+  	\includegraphics[scale=0.11]{slides/graphics/retail-background.jpg}
+  };
+  \node[anchor=east] at (12,0.25) { \includegraphics[scale=0.15]{slides/graphics/hsbo.pdf}};
+
+\onslide<2-2|handout:1>{
+  \begin{scope}[shift={(3.5,-7.5)}]
+	\fill[fill=black,opacity=0.8] (0,-0.25) rectangle (9,1.25);
+  	\node[scale=2] at (4.5,0.5) {\color{white}Künstliche Intelligenz?};
+  \end{scope}
+}
+\end{tikzpicture}
+
+\onslide<3-|handout:2>{
+ 
+\begin{tikzpicture}
+\node at (0,0.5) {\ };
+\begin{scope}[shift={(0,0)}]
+	\fill[white,opacity=0.9] (0,0) rectangle (11,-5);
+	\node[anchor=north west,scale=0.9] at (0, -0.5) {\vbox{\Large
+    {\begin{varwidth}{\textwidth}\begin{itemize}
+        \item Klassische Warenkorbanalyse: Was wird zusammen gekauft?
+        \item Echtzeiterkennung: Wieviel Kunden im Laden?
+        \item Beacon-Technik: Wo halten sich welche Kunden auf?
+        \item Cross-Channel: Welche Interessen haben die Kunden? (Kundenkarten)
+    \end{itemize}\end{varwidth}}
+	}};
+\end{scope}
+\end{tikzpicture}
+}
+
+\end{frame}
+
+
+
+
+
+%%
+%%
+%%
+\begin{frame}[plain]
+\begin{tikzpicture}[overlay]
+  \node[anchor=north west,inner sep=0pt] at (-0.8,0.7) {
+    \includegraphics[scale=0.11]{slides/graphics/retail-background.jpg}
+  };
+  \node[anchor=east] at (12,0.25) { \includegraphics[scale=0.15]{slides/graphics/hsbo.pdf}};
+\end{tikzpicture}
+
+\begin{center}
+\begin{tikzpicture}[overlay]
+\node at (0,0.5) {\ };
+\node at (0,-3.5) {
+  \includegraphics[scale=0.325]{slides/graphics/google-hugoboss.png}
+};
+
+\onslide<2->{
+  \node[fill=hsbo,draw=hsbo,thick,inner sep=2.2ex] at (-1,-3) {
+    \textbf{\color{white}Wieviel \euro\  bieten Sie für Platz 1?}
+  };
+}
+\end{tikzpicture}
+\end{center}
+\end{frame}
+
+
+
+%%
+%%
+%%
+\begin{frame}[plain]
+\begin{tikzpicture}[overlay]
+  \node[anchor=north west,inner sep=0pt] at (-0.8,0.7) {
+    \includegraphics[scale=0.11]{slides/graphics/retail-background.jpg}
+  };
+  \node[anchor=east] at (12,0.25) { \includegraphics[scale=0.15]{slides/graphics/hsbo.pdf}};
+\end{tikzpicture}
+
+\vspace{2ex}
+\begin{tikzpicture}[]
+\fill[white] (-2,2) rectangle (9.25,-6);
+\node[anchor=west] at (-1.5,1.25) {\textbf{Was wissen wir über die Besucher/Kunden?}};
+
+\begin{scope}[xscale=1.125,yscale=0.65,shift={(-0.8,0.25)}]
+\fill[fill=black!20] (0,0) rectangle (4,-1);
+
+\fill[blau0] (2,-1) rectangle (3,-2);
+\fill[blau1] (2,-2) rectangle (3,-3);
+\fill[blau0] (2,-3) rectangle (3,-4);
+\fill[blau1] (2,-4) rectangle (3,-5);
+\fill[blau2] (2,-5) rectangle (3,-7);
+
+\draw (0,0) grid (4,-7);
+\node[scale=0.75] at (0.5,-0.5) {\textbf{\# 12 M}};
+\node[scale=0.75] at (1.5,-0.5) {\textbf{\euro\ 12 M}};
+\node[scale=0.75] at (2.5,-0.5) {\textbf{Class}};
+\node[scale=0.75] at (3.5,-0.5) {\textbf{Budget}};
+
+\node[scale=0.75] at (0.5,-1.5) {4};
+\node[scale=0.75] at (1.5,-1.5) {948.33};
+\node[scale=0.75] at (2.5,-1.5) {High};
+\node[scale=0.75] at (3.5,-1.5) {10 \euro};
+
+\node[scale=0.75] at (0.5,-2.5) {3};
+\node[scale=0.75] at (1.5,-2.5) {402.25};
+\node[scale=0.75] at (2.5,-2.5) {Mid};
+\node[scale=0.75] at (3.5,-2.5) {5 \euro};
+
+
+\node[scale=0.75] at (0.5,-3.5) {5};
+\node[scale=0.75] at (1.5,-3.5) {1210.89};
+\node[scale=0.75] at (2.5,-3.5) {High};
+\node[scale=0.75] at (3.5,-3.5) {20 \euro};
+
+
+\node[scale=0.75] at (0.5,-4.5) {4};
+\node[scale=0.75] at (1.5,-4.5) {423.43};
+\node[scale=0.75] at (2.5,-4.5) {Mid};
+\node[scale=0.75] at (3.5,-4.5) {5 \euro};
+
+
+\node[scale=0.75] at (0.5,-5.5) {1};
+\node[scale=0.75] at (1.5,-5.5) {89.99};
+\node[scale=0.75] at (2.5,-5.5) {Low};
+\node[scale=0.75] at (3.5,-5.5) {0 \euro};
+
+\node[scale=0.75] at (0.5,-6.5) {1};
+\node[scale=0.75] at (1.5,-6.5) {125.37};
+\node[scale=0.75] at (2.5,-6.5) {Low};
+\node[scale=0.75] at (3.5,-6.5) {0 \euro};
+
+\onslide<2->{
+\begin{scope}[shift={(-0.5,0)}]
+\fill[fill=black!20] (5,0) rectangle (6,-1);
+\draw (5,0) grid (6,-7);
+\node[scale=0.75] at (5.5,-0.5) {\textbf{Schoki}};
+
+\node[scale=0.75] at (5.5,-1.5) {X};
+\node[scale=0.75] at (5.5,-3.5) {X};
+\node[scale=0.75] at (5.5,-4.5) {X};
+
+\node[] at (5.5,-7.75) {
+  \includegraphics[scale=0.125]{slides/graphics/logo_payback.pdf}
+};
+\end{scope}
+}
+
+\onslide<3->{
+\begin{scope}[shift={(0.75,0)}]
+\fill[fill=black!20] (5,0) rectangle (6,-1);
+\draw (5,0) grid (6,-7);
+\node[scale=0.75] at (5.5,-0.5) {\textbf{Katzen}};
+
+\node[scale=0.75] at (5.5,-1.5) {X};
+\node[scale=0.75] at (5.5,-3.5) {X};
+\node[scale=0.75] at (5.5,-4.5) {X};
+\node[scale=0.75] at (5.5,-6.5) {X};
+\node[scale=0.75] at (5.5,-5.5) {X};
+
+\node[] at (5.5,-7.75) {
+  \includegraphics[scale=0.1]{slides/graphics/logo_facebook.pdf}
+};
+\end{scope}
+}
+
+\onslide<4->{
+\begin{scope}[shift={(2,0)}]
+\fill[fill=black!20] (5,0) rectangle (6,-1);
+\draw (5,0) grid (6,-7);
+\node[scale=0.75] at (5.5,-0.5) {\textbf{Hugo B}};
+
+\node[scale=0.75] at (5.5,-1.5) {X};
+\node[scale=0.75] at (5.5,-2.5) {X};
+\node[scale=0.75] at (5.5,-3.5) {X};
+\node[scale=0.75] at (5.5,-4.5) {X};
+
+\node[] at (5.5,-7.75) {
+  \includegraphics[scale=0.175]{slides/graphics/logo_google.pdf}
+};
+\end{scope}
+}
+\end{scope}
+\end{tikzpicture}
+
+\end{frame}

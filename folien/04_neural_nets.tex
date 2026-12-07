@@ -1,0 +1,816 @@
+\section{Neuronale Netze und ChatGPT}
+\begin{frame}{}
+\sectionpage
+\end{frame}
+\tikzstyle{neuron}=[circle,align=center,draw=black!40,inner sep=0,minimum height=0.75cm,text width=0.75cm]
+
+
+\begin{frame}{Neuronale Netze}
+\begin{itemize}
+  \item Modellierung nach Neuronen (Gehirn)
+  \item kleine Zellen die Input zu Output verarbeiten
+  \item Basiert auf der Idee des Perzeptrons (Rosenblatt, 1957)
+\end{itemize}
+
+\begin{center}
+\begin{tikzpicture}
+\node[neuron] (x) at (0,1) {$x$};
+\node[neuron] (y) at (0,-1) {$y$};
+\node[neuron,fill=blau1,draw=blau!40!black,thick] (p) at (2,0) {1};
+\node[anchor=south west] at (3,0) {
+$  f(x,y) = \left\{
+  \begin{array}{cl}
+    1 & \mbox{, falls x+y > 0} \\
+    0 & \mbox{, sonst}
+  \end{array}
+  \right.$
+};
+
+\draw[->] (x) -- (p);
+\draw[->] (y) -- (p);
+\draw[->] (p) -- (3,0);
+\end{tikzpicture}
+\end{center}
+\end{frame}
+
+% \subsection{Klassifikation am Bespiel Neuronaler Netze}
+% \begin{frame}{Neuronale Netze}
+% \begin{tikzpicture}[remember picture, overlay]
+%   \node [anchor=north west] at (-2.5,1.26)[opacity=1,inner sep=0pt]{%
+%     \includegraphics[scale=0.43]{graphics/Neuronen.jpeg}};
+% \end{tikzpicture}%
+% \end{frame}
+
+\begin{frame}{Künstliche Neuronale Netze}
+\begin{center}
+\alert{Schema eines künstlichen Neurons}
+\bigskip
+
+ \includegraphics[width=10cm]{graphics/ArtificialNeuronModel_deutsch.png}
+\end{center}
+\end{frame}
+
+\begin{frame}{Neuronale Netze}
+\textbf{Funktionen mit neuronalen Netzen}
+
+
+\begin{center}
+\begin{tikzpicture}
+\draw[white] (-2,0) rectangle (8.5,-2);
+\node at (-1.5,0) {
+  \includegraphics[scale=0.05]{graphics/lego-color-sensor.png}
+};
+\node[align=center,scale=0.75] at (-1.55,-1.25){
+  R = 0,84\\
+  G = 0,23\\
+  B = 0,33
+};
+\node at (0,-2.5) {Input};
+\node at (6,-2.5) {Output};
+\node at (0,2) {$x$};
+
+\node[neuron] (R) at (0,1) {R};
+\node[neuron] (G) at (0,0) {G};
+\node[neuron] (B) at (0,-1) {B};
+
+\node[neuron] (KF) at (6,0.6) {
+  \includegraphics[scale=0.035]{graphics/gold.png}
+};
+\node[neuron] (KG) at (6,-.6) {
+  \includegraphics[scale=0.15]{graphics/soccer.png}
+};
+
+\node[scale=0.6] at (6,1.25) {
+  $\varphi(0.84 w_1 + 0.23 w_2 + 0.33 w_3)$
+};
+\node[scale=0.6] at (6,-1.25) {
+  $\varphi(0.84 w_4 + 0.23 w_5 + 0.33 w_6)$
+};
+
+\draw[->] (R) -- (KF) node[midway,anchor=south west,scale=0.75] {$w_1$};
+\draw[->] (G) -- (KF) node[midway,anchor=south west,scale=0.75] {$w_2$};
+\draw[->] (B) -- (KF) node[midway,anchor=south west,scale=0.75] {$w_3$};
+
+\draw[->,blue] (R) -- (KG) node[midway,anchor=south east,scale=0.75] {$w_4$};
+\draw[->,blue] (G) -- (KG) node[midway,anchor=south east,scale=0.75] {$w_5$};
+\draw[->,blue] (B) -- (KG) node[midway,anchor=south east,scale=0.75] {$w_6$};
+
+\end{tikzpicture}
+
+Ziel: Finde die Gewichte $w_i$, die zur genauesten Vorhersage führen!
+\end{center}
+
+
+\end{frame}
+
+
+
+
+\begin{frame}{Neuronale Netze}
+\textbf{Komplexe Funktionen mit neuronalen Netzen}
+
+\tikzstyle{neuron}=[circle,align=center,draw=black!40,inner sep=0,minimum height=0.75cm,text width=0.75cm]
+
+\begin{center}
+\begin{tikzpicture}
+\draw[white] (-2,0) rectangle (8.5,-2);
+\node at (-1.5,0) {
+  \includegraphics[scale=0.05]{graphics/lego-color-sensor.png}
+};
+\node[align=center,scale=0.75] at (-1.55,-1.25){
+  R = 84\%\\
+  G = 23\%\\
+  B = 33\%
+};
+
+\node at (0,-3) {Input};
+\node at (3,-3) {Hidden Layer};
+\node at (6,-3) {Output};
+\node at (0,2) {$x$};
+
+\node[neuron] (R) at (0,1) {R};
+\node[neuron] (G) at (0,0) {G};
+\node[neuron] (B) at (0,-1) {B};
+
+\node[neuron] (11) at (3,2) {};
+\node[neuron] (12) at (3,1) {};
+\node[neuron] (13) at (3,0) {};
+\node[neuron] (14) at (3,-1) {};
+\node[neuron] (15) at (3,-2) {};
+
+\node[neuron] (KF) at (6,0.6) {
+  \includegraphics[scale=0.035]{graphics/gold.png}
+};
+\node[neuron] (KG) at (6,-.6) {
+  \includegraphics[scale=0.15]{graphics/soccer.png}
+};
+
+\draw[->] (R) -- (11);
+\draw[->] (R) -- (12);
+\draw[->] (R) -- (13);
+\draw[->] (R) -- (14);
+\draw[->] (R) -- (15);
+
+\draw[->] (G) -- (11);
+\draw[->] (G) -- (12);
+\draw[->] (G) -- (13);
+\draw[->] (G) -- (14);
+\draw[->] (G) -- (15);
+
+
+\draw[->] (B) -- (11);
+\draw[->] (B) -- (12);
+\draw[->] (B) -- (13);
+\draw[->] (B) -- (14);
+\draw[->] (B) -- (15);
+
+
+\draw[->] (11) -- (KG);
+\draw[->] (12) -- (KG);
+\draw[->] (13) -- (KG);
+\draw[->] (14) -- (KG);
+\draw[->] (15) -- (KG);
+
+\draw[->] (11) -- (KF);
+\draw[->] (12) -- (KF);
+\draw[->] (13) -- (KF);
+\draw[->] (14) -- (KF);
+\draw[->] (15) -- (KF);
+\end{tikzpicture}
+\end{center}
+\end{frame}
+
+
+
+
+
+\tikzstyle{R}=[rot]
+\tikzstyle{G}=[gruen!80!black]
+\tikzstyle{B}=[blau]
+
+
+
+\begin{frame}{Einfache Bilderkennung mit NN}
+\textbf{Komplexe Funktionen mit Neuronalen Netzen}
+\begin{center}
+\begin{tikzpicture}[>=Straight Barb,scale=0.8,transform shape]
+
+\draw[white] (-2,0) rectangle (8.5,-2);
+\node (cam) at (-1.5,0) {
+  \includegraphics[scale=0.05]{graphics/lego-color-sensor.png}
+};
+\node[align=center,scale=0.75] at (-1.55,-1.25){
+  R = 0,84\\
+  G = 0,23\\
+  B = 0,33
+};
+\node at (1,-3.5) {Input};
+\node at (7,-3.5) {Output};
+\node at (1,2) {$x$};
+
+
+    
+   \node[neuron,R] (11) at (1, 1.25)  {0,84};
+   \node[neuron,G] (12) at (1, 0)     {0,23};
+   \node[neuron,B] (13) at (1, -1.25) {0,33};
+   \draw (cam)  [->, thick] -- (11);
+   \draw (cam)  [->, thick] -- (12);
+   \draw (cam)  [->, thick] -- (13);
+   
+   \pause
+        
+   \node[neuron] (21) at (4, 2) [circle, draw, thick] {0,17};
+   \node[neuron] (22) at (4, .75) [circle, draw, thick] {0,3};
+   \node[neuron] (23) at (4, -.75) [circle, draw, thick] {0,5}; 
+   \node[neuron] (24) at (4, -2) [circle, draw, thick] {0,9};
+
+   \draw (11)  [->, thick, R] -- (21);
+   \draw (11)  [->, thick, R] -- (22);
+   \draw (11)  [->, thick, R] -- (23);
+   \draw (11)  [->, thick, R] -- (24);
+
+   \draw (12)  [->, thick, G] -- (21);
+   \draw (12)  [->, thick, G] -- (22);
+   \draw (12)  [->, thick, G] -- (23);
+   \draw (12)  [->, thick, G] -- (24);
+
+   \draw (13)  [->, B] -- (21);
+   \draw (13)  [->, B] -- (22);
+   \draw (13)  [->, B] -- (23);
+   \draw (13)  [->, B] -- (24);
+   
+   \pause
+
+   \node (31) at (7, 1.3) [circle, draw, thick, yellow!50!black!90] {0,7};
+   \node (32) at (7, -1.3) [circle, draw, thick, black] {0,9};
+   % \node (a) at (8.3, 1.3) [hsbo] {gold};
+   % \node (b) at (8.3, -1.3) [yellow!50!black!90] {fussball};
+   
+   \node[] (a) at (8.6,1.3) {
+    \includegraphics[scale=0.06]{graphics/gold.png}
+   };
+   \node[] (b) at (8.6,-1.3) {
+    \includegraphics[scale=0.25]{graphics/soccer.png}
+   };
+
+   \draw (31) -> (a);
+   \draw (32) -> (b);
+
+   \draw (21)  [->, black!40] -- (31);
+   \draw (22)  [->, black!40] -- (31);
+   \draw (23)  [->, black!40] -- (31);
+   \draw (24)  [->, black!40] -- (31);
+   
+   \draw (21)  [->, black!40] -- (32);
+   \draw (22)  [->, black!40] -- (32);
+   \draw (23)  [->, black!40] -- (32);
+   \draw (24)  [->, black!40] -- (32);
+   
+  \pause
+   
+  \node at (7.8, -1.3) [opacity=0.6] {\includegraphics[width=18mm]{graphics/nocheck.png}};
+
+\end{tikzpicture}
+\end{center}
+\end{frame}
+
+
+
+\begin{frame}{Korrektur der Gewichte}
+\textbf{Korrektur der Gewichte}
+\begin{center}
+\begin{tikzpicture}[>=Straight Barb,scale=0.8,transform shape]
+
+\draw[white] (-2,0) rectangle (8.5,-2);
+\node (cam) at (-1.5,0) {
+  \includegraphics[scale=0.05]{graphics/lego-color-sensor.png}
+};
+\node[align=center,scale=0.75] at (-1.55,-1.25){
+  R = 0,84\\
+  G = 0,23\\
+  B = 0,33
+};
+\node at (1,-3.5) {Input};
+\node at (7,-3.5) {Output};
+\node at (1,2) {$x$};
+
+
+    
+   \node[neuron,R] (11) at (1, 1.25)  {0,84};
+   \node[neuron,G] (12) at (1, 0)     {0,23};
+   \node[neuron,B] (13) at (1, -1.25) {0,33};
+   \draw (cam)  [->] -- (11);
+   \draw (cam)  [->] -- (12);
+   \draw (cam)  [->] -- (13);
+   
+        
+   \node[neuron] (21) at (4, 2) [circle, draw, thick] {..};
+   \node[neuron] (22) at (4, .75) [circle, draw, thick] {..};
+   \node[neuron] (23) at (4, -.75) [circle, draw, thick] {..}; 
+   \node[neuron] (24) at (4, -2) [circle, draw, thick] {..};
+
+   \draw (11)  [->, R] -- (21);
+   \draw (11)  [->, R] -- (22);
+   \draw (11)  [->, R] -- (23);
+   \draw (11)  [->, R] -- (24);
+
+   \draw (12)  [->, G] -- (21);
+   \draw (12)  [->, G] -- (22);
+   \draw (12)  [->, G] -- (23);
+   \draw (12)  [->, G] -- (24);
+
+   \draw (13)  [->, B] -- (21);
+   \draw (13)  [->, B] -- (22);
+   \draw (13)  [->, B] -- (23);
+   \draw (13)  [->, B] -- (24);
+   
+  \node at (7.8, 1.75) [opacity=0.6] {\includegraphics[width=18mm]{graphics/check.png}};
+
+   \node (31) at (7, 1.3) [circle, draw, thick, yellow!50!black!90] {\textbf{0,9}};
+   \node (32) at (7, -1.3) [circle, draw, thick, black] {\textbf{0,1}};
+   % \node (a) at (8.3, 1.3) [hsbo] {gold};
+   % \node (b) at (8.3, -1.3) [yellow!50!black!90] {fussball};
+   
+   \node[] (a) at (8.6,1.3) {
+    \includegraphics[scale=0.06]{graphics/gold.png}
+   };
+   \node[] (b) at (8.6,-1.3) {
+    \includegraphics[scale=0.25]{graphics/soccer.png}
+   };
+
+   \draw (31) -> (a);
+   \draw (32) -> (b);
+
+   \draw (21)  [->, black!40] -- (31);
+   \draw (22)  [->, black!40] -- (31);
+   \draw (23)  [->, black!40] -- (31);
+   \draw (24)  [->, black!40] -- (31);
+   
+   \draw (21)  [->, black!40] -- (32);
+   \draw (22)  [->, black!40] -- (32);
+   \draw (23)  [->, black!40] -- (32);
+   \draw (24)  [->, black!40] -- (32);
+   
+
+\end{tikzpicture}
+
+\pause
+\bigskip
+
+\footnotesize{\color{blau}
+\url{https://playground.tensorflow.org}
+}
+\end{center}
+
+
+\end{frame}
+
+
+
+
+
+
+
+
+
+
+
+
+
+\begin{frame}{Neuronale Netze}
+\textbf{Verarbeitung von Texten}
+
+\tikzstyle{neuron}=[circle,align=center,draw=black!40,inner sep=0,minimum height=0.75cm,text width=0.75cm]
+
+\begin{center}
+\begin{tikzpicture}
+\draw[white] (-2,0) rectangle (8.5,-2);
+\node at (-1.5,0) {
+  \includegraphics[scale=0.04]{graphics/zeitung.jpg}
+};
+
+\node at (0,-3) {Input};
+\node at (3,-3) {Hidden Layer};
+\node at (6,-3) {Output};
+\node at (0,2) {$x$};
+
+\node[neuron] (R) at (0,1) {?};
+\node[neuron] (G) at (0,0) {?};
+\node[neuron] (B) at (0,-1) {?};
+
+\node[neuron] (11) at (3,2) {};
+\node[neuron] (12) at (3,1) {};
+\node[neuron] (13) at (3,0) {};
+\node[neuron] (14) at (3,-1) {};
+\node[neuron] (15) at (3,-2) {};
+
+\node[neuron] (KF) at (6,0.6) {?};
+\node[neuron] (KG) at (6,-.6) {?};
+
+\draw[->] (R) -- (11);
+\draw[->] (R) -- (12);
+\draw[->] (R) -- (13);
+\draw[->] (R) -- (14);
+\draw[->] (R) -- (15);
+
+\draw[->] (G) -- (11);
+\draw[->] (G) -- (12);
+\draw[->] (G) -- (13);
+\draw[->] (G) -- (14);
+\draw[->] (G) -- (15);
+
+
+\draw[->] (B) -- (11);
+\draw[->] (B) -- (12);
+\draw[->] (B) -- (13);
+\draw[->] (B) -- (14);
+\draw[->] (B) -- (15);
+
+
+\draw[->] (11) -- (KG);
+\draw[->] (12) -- (KG);
+\draw[->] (13) -- (KG);
+\draw[->] (14) -- (KG);
+\draw[->] (15) -- (KG);
+
+\draw[->] (11) -- (KF);
+\draw[->] (12) -- (KF);
+\draw[->] (13) -- (KF);
+\draw[->] (14) -- (KF);
+\draw[->] (15) -- (KF);
+\end{tikzpicture}
+\end{center}
+\end{frame}
+
+
+
+\begin{frame}{ChatGPT}
+\textbf{Lernaufgabe: {\color{blau}Lückentext}}
+
+\begin{center}
+\begin{tikzpicture}
+\node[anchor=east] at (0,0) {
+  \textbf{Ich fahre}
+};
+
+\node[rectangle,draw=blau,thick,text width=1.35cm, minimum height=0.75cm] at (1,0){};
+\node at (1,.75) {nach};
+\node at (1,1.5) {Vorlesung};
+\node at (1,-.75) {Forschung};
+\node at (1,-1.5) {Fussball};
+\node at (1,-2.25) {später};
+\end{tikzpicture}
+\end{center}
+\end{frame}
+
+
+
+
+\begin{frame}{ChatGPT}
+\textbf{Verarbeitung von Texten}
+
+\tikzstyle{neuron}=[circle,align=center,draw=black!40,inner sep=0,minimum height=0.75cm,text width=0.75cm]
+\tikzstyle{token}=[anchor=east,rectangle,align=center,draw=black!40,inner sep=0,minimum height=0.5cm,text width=1.75cm,scale=0.75]
+
+\begin{center}
+\begin{tikzpicture}
+\draw[white] (-2,0) rectangle (8.5,-2);
+
+\node at (0,-3) {Input};
+\node at (3,-3) {Hidden Layer};
+\node at (6,-3) {Output};
+
+\node[token] (t1) at (0,1.5) {Vortrag};
+\node[token] (t2) at (0,1) {in};
+\node[token] (t3) at (0,.5) {Bochum};
+\node[token] (t4) at (0,0) {.};
+\node[token] (t5) at (0,-.5) {Ich};
+\node[token] (t6) at (0,-1) {fahre};
+
+\node[neuron] (11) at (3,2) {};
+\node[neuron] (12) at (3,1) {};
+\node[neuron] (13) at (3,0) {};
+\node[neuron] (14) at (3,-1) {};
+\node[neuron] (15) at (3,-2) {};
+
+\node[neuron,scale=0.75] (o1) at (6,2.25) {};
+\node[neuron,scale=0.75] (o2) at (6,1.5) {};
+\node[neuron,scale=0.75] (o3) at (6,.75) {};
+\node[neuron,scale=0.75] (o4) at (6,0) {};
+\node[neuron,scale=0.75] (o5) at (6,-2.25) {};
+\node[neuron,scale=0.75] (o6) at (6,-1.5) {};
+\node[neuron,scale=0.75] (o7) at (6,-.75) {};
+
+\draw[->] (t1.east) -- (11);
+\draw[->] (t1.east) -- (12);
+\draw[->] (t1.east) -- (13);
+\draw[->] (t1.east) -- (14);
+\draw[->] (t1.east) -- (15);
+\draw[->] (t1.east) -- (15);
+
+\draw[->] (t2.east) -- (11);
+\draw[->] (t2.east) -- (12);
+\draw[->] (t2.east) -- (13);
+\draw[->] (t2.east) -- (14);
+\draw[->] (t2.east) -- (15);
+\draw[->] (t2.east) -- (15);
+
+\draw[->] (t3.east) -- (11);
+\draw[->] (t3.east) -- (12);
+\draw[->] (t3.east) -- (13);
+\draw[->] (t3.east) -- (14);
+\draw[->] (t3.east) -- (15);
+\draw[->] (t3.east) -- (15);
+
+
+\draw[->] (t4.east) -- (11);
+\draw[->] (t4.east) -- (12);
+\draw[->] (t4.east) -- (13);
+\draw[->] (t4.east) -- (14);
+\draw[->] (t4.east) -- (15);
+\draw[->] (t4.east) -- (15);
+
+
+\draw[->] (t5.east) -- (11);
+\draw[->] (t5.east) -- (12);
+\draw[->] (t5.east) -- (13);
+\draw[->] (t5.east) -- (14);
+\draw[->] (t5.east) -- (15);
+\draw[->] (t5.east) -- (15);
+
+
+\draw[->] (t6.east) -- (11);
+\draw[->] (t6.east) -- (12);
+\draw[->] (t6.east) -- (13);
+\draw[->] (t6.east) -- (14);
+\draw[->] (t6.east) -- (15);
+\draw[->] (t6.east) -- (15);
+
+
+\draw[->] (11) -- (o1);
+\draw[->] (11) -- (o2);
+\draw[->] (11) -- (o3);
+\draw[->] (11) -- (o4);
+\draw[->] (11) -- (o5);
+\draw[->] (11) -- (o6);
+\draw[->] (11) -- (o7);
+\draw[->] (12) -- (o1);
+\draw[->] (12) -- (o2);
+\draw[->] (12) -- (o3);
+\draw[->] (12) -- (o4);
+\draw[->] (12) -- (o5);
+\draw[->] (12) -- (o6);
+\draw[->] (12) -- (o7);
+\draw[->] (13) -- (o1);
+\draw[->] (13) -- (o2);
+\draw[->] (13) -- (o3);
+\draw[->] (13) -- (o4);
+\draw[->] (13) -- (o5);
+\draw[->] (13) -- (o6);
+\draw[->] (13) -- (o7);
+\draw[->] (14) -- (o1);
+\draw[->] (14) -- (o2);
+\draw[->] (14) -- (o3);
+\draw[->] (14) -- (o4);
+\draw[->] (14) -- (o5);
+\draw[->] (14) -- (o6);
+\draw[->] (14) -- (o7);
+\draw[->] (15) -- (o1);
+\draw[->] (15) -- (o2);
+\draw[->] (15) -- (o3);
+\draw[->] (15) -- (o4);
+\draw[->] (15) -- (o5);
+\draw[->] (15) -- (o6);
+\draw[->] (15) -- (o7);
+\end{tikzpicture}
+\end{center}
+\end{frame}
+
+
+
+\begin{frame}{ChatGPT}
+\textbf{Deep Learning}
+\begin{tikzpicture}
+  \node [anchor=north west] at (0,0)[opacity=1,inner sep=0pt]{%
+    \includegraphics[scale=0.243]{graphics/DeepLearning.jpeg}};
+\end{tikzpicture}%
+\end{frame}
+
+
+\begin{frame}{ChatGPT}
+\textbf{ChatGPT}
+
+\begin{itemize}
+  \item Generative AI, entwickelt von OpenAI
+  \item Tiefes, Neuronales Netz (viele Layer/Ebenene)
+  \item Verschiedene Ebenen, die unterschiedliche Aufgaben ausführen
+  \item 175 Milliarden Parameter
+\pause
+\item Klassifikation mit Textbeispielen zum Lernen
+\begin{description}
+\item [Beispiel:] "{}Das Konzert war großartig."{}
+\item [Klasse:] "{}positive Stimmung"{}
+\end{description}
+\pause
+\item Bestärkendes Lernen aus Interaktion
+\begin{description}
+\item [Benutzer:] "{}Deine vorherige Antwort war hilfreich."{}
+\item [Verstärkung:] Positives Signal, um die Modellgewichtungen anzupassen.
+\end{description}
+\end{itemize} 
+\end{frame}
+
+
+\begin{frame}{Lerndaten für ChatGPT}
+
+\textbf{Mit welchen Daten wird ChatGPT trainiert?}
+
+\begin{itemize}
+\item \alert{Zusammengestellte Datensätze}
+Ein Team von Datenwissenschaftlern sammelt Daten aus verschiedenen Quellen (Büchern, Artikel, Websites, \ldots). Diese Daten werden dann in Eingabe-Ausgabe-Paare strukturiert.
+
+\item \alert{Crowdsourcing}
+Mitarbeiter mit spezifischen Aufgaben erstellen Datensätze. Zum Beispiel übersetzen sie Sätze, klassifizieren Stimmungen  oder generieren Antworten auf bestimmte Fragen.
+
+\item \alert{Öffentlich verfügbare, kurierte Datensätz}
+EU Verordnungs- und Gesetzestexte (in vielen Sprachen, rechtssichere Übersetzungen)
+\end{itemize} 
+\end{frame}
+% \begin{frame}{Einfache Bilderkennung mit NN}
+% \begin{tikzpicture}[>=Straight Barb,scale=0.8,transform shape]
+%   \node (apfel) at (-4, 0) [fill=blue!20, draw, inner sep=0pt,anchor=center]{%
+%     \includegraphics[width=3cm]{graphics/Apfel.png}};
+    
+%    \node (01) [above right=4mm and 10mm of apfel.center, anchor=center, circle, draw, thick] {};
+%    \node (02) [below=2mm of apfel.center, anchor=center, circle, draw, thick] {};
+    
+%    \node (11) at (-1, 2) [circle, draw, blue!60, thick] {0,15};
+%    \node (12) at (-1, -2) [circle, draw, red, thick] {0,3};
+%    \draw (01)  [->, thick] -- (11);
+%    \draw (02)  [->, thick] -- (12);
+   
+%    \pause
+        
+%    \node (21) at (1.5, 3) [circle, draw, thick] {0,17};
+%    \node (22) at (1.5, 1) [circle, draw, thick] {0,3};
+%    \node (23) at (1.5, -1) [circle, draw, thick] {0,5}; 
+%    \node (24) at (1.5, -3) [circle, draw, thick] {0,9};
+
+%    \draw (11)  [->, thick, blue!60] -- (21);
+%    \draw (11)  [->, thick, blue!60] -- (22);
+%    \draw (11)  [->, thick, blue!60] -- (23);
+%    \draw (11)  [->, thick, blue!60] -- (24);
+
+%    \draw (12)  [->, thick, red] -- (21);
+%    \draw (12)  [->, thick, red] -- (22);
+%    \draw (12)  [->, thick, red] -- (23);
+%    \draw (12)  [->, thick, red] -- (24);
+   
+%    \pause
+
+%    \node (31) at (4, 1.3) [circle, draw, thick, hsbo] {0,7};
+%    \node (32) at (4, -1.3) [circle, draw, thick, yellow!50!black!90] {0,9};
+%    \node (a) at (5.3, 1.3) [hsbo] {Apfel};
+%    \node (b) at (5.3, -1.3) [yellow!50!black!90] {Birne};
+   
+%    \draw (21)  [->, thick, hsbo] -- (31);
+%    \draw (22)  [->, thick, hsbo] -- (31);
+%    \draw (23)  [->, thick, hsbo] -- (31);
+%    \draw (24)  [->, thick, hsbo] -- (31);
+   
+%    \draw (21)  [->, thick, yellow!50!black!90] -- (32);
+%    \draw (22)  [->, thick, yellow!50!black!90] -- (32);
+%    \draw (23)  [->, thick, yellow!50!black!90] -- (32);
+%    \draw (24)  [->, thick, yellow!50!black!90] -- (32);
+   
+%   \pause
+   
+%   \node at (4.7, -1.3) [opacity=0.6] {\includegraphics[width=18mm]{graphics/nocheck.png}};
+
+% \end{tikzpicture}
+
+% \end{frame}
+
+
+
+% \begin{frame}{Korrektur der Gewichte}
+% \begin{tikzpicture}[>=Straight Barb,scale=0.8,transform shape]
+%   \node (apfel) at (-4, 0) [fill=blue!20, draw, inner sep=0pt,anchor=center]{%
+%     \includegraphics[width=3cm]{graphics/Apfel.png}};
+        
+%    \node (01) [above right=4mm and 10mm of apfel.center, anchor=center, circle, draw, thick] {};
+%    \node (02) [below=2mm of apfel.center, anchor=center, circle, draw, thick] {};
+    
+%    \node at (4.7, -1.3) [opacity=0.6] {\includegraphics[width=18mm]{graphics/nocheck.png}};
+
+%    \node (31) at (4, 1.3) [circle, draw, thick, hsbo] {1,0};
+%    \node (32) at (4, -1.3) [circle, draw, thick, yellow!50!black!90] {0,0};
+%    \node (a) at (5.3, 1.3) [hsbo] {Apfel};
+%    \node (b) at (5.3, -1.3) [yellow!50!black!90] {Birne};
+   
+% %   \draw (11)  [thick, blue!60] -- (21);
+% %   \draw (11)  [thick, blue!60] -- (22);
+% %   \draw (11)  [thick, blue!60] -- (23);
+% %   \draw (11)  [thick, blue!60] -- (24);
+% %
+% %   \draw (12)  [thick, red] -- (21);
+% %   \draw (12)  [thick, red] -- (22);
+% %   \draw (12)  [thick, red] -- (23);
+% %   \draw (12)  [thick, red] -- (24);
+      
+%    \node (11) at (-1, 2) [circle, draw, blue!60, thick] {0,15};
+%    \node (12) at (-1, -2) [circle, draw, red, thick] {0,3};
+% %   \draw (01)  [thick] -- (11);
+% %   \draw (02)  [thick] -- (12);
+   
+%    \only<1>{
+%    \node (21) at (1.5, 3) [circle, draw, thick] {0,17};
+%    \node (22) at (1.5, 1) [circle, draw, thick] {0,3};
+%    \node (23) at (1.5, -1) [circle, draw, thick] {0,5}; 
+%    \node (24) at (1.5, -3) [circle, draw, thick] {0,9};
+%    }
+%    \pause
+   
+%    \visible<1->{
+%    \node (21) at (1.5, 3) [circle, draw, thick] {\ldots};
+%    \node (22) at (1.5, 1) [circle, draw, thick] {\ldots};
+%    \node (23) at (1.5, -1) [circle, draw, thick] {\ldots}; 
+%    \node (24) at (1.5, -3) [circle, draw, thick] {\ldots};
+%    }
+
+%    \draw (21)  [<-, thick] -- (31);
+%    \draw (22)  [<- , thick] -- (31);
+%    \draw (23)  [<-, thick] -- (31);
+%    \draw (24)  [<-, thick] -- (31);
+   
+%    \draw (21)  [<-, thick] -- (32);
+%    \draw (22)  [<-, thick] -- (32);
+%    \draw (23)  [<-, thick] -- (32);
+%    \draw (24)  [<-, thick] -- (32);
+% \end{tikzpicture}
+
+% \end{frame}
+
+% \begin{frame}{Neue Gewichte}
+% \begin{tikzpicture}[>=Straight Barb,scale=0.8,transform shape]
+%   \node (apfel) at (-4, 0) [fill=blue!20, draw, inner sep=0pt,anchor=center]{%
+%     \includegraphics[width=3cm]{graphics/Apfel.png}};
+    
+%    \node (01) [above right=4mm and 10mm of apfel.center, anchor=center, circle, draw, thick] {};
+%    \node (02) [below=2mm of apfel.center, anchor=center, circle, draw, thick] {};
+    
+%    \node (11) at (-1, 2) [circle, draw, blue!60, thick] {0,15};
+%    \node (12) at (-1, -2) [circle, draw, red, thick] {0,3};
+%    \draw (01)  [->, thick] -- (11);
+%    \draw (02)  [->, thick] -- (12);
+        
+%    \node (21) at (1.5, 3) [circle, draw, thick] {0,34};
+%    \node (22) at (1.5, 1) [circle, draw, thick] {0,63};
+%    \node (23) at (1.5, -1) [circle, draw, thick] {0,2}; 
+%    \node (24) at (1.5, -3) [circle, draw, thick] {0,41};
+
+%    \draw (11)  [->, thick, blue!60] -- (21);
+%    \draw (11)  [->, thick, blue!60] -- (22);
+%    \draw (11)  [->, thick, blue!60] -- (23);
+%    \draw (11)  [->, thick, blue!60] -- (24);
+
+%    \draw (12)  [->, thick, red] -- (21);
+%    \draw (12)  [->, thick, red] -- (22);
+%    \draw (12)  [->, thick, red] -- (23);
+%    \draw (12)  [->, thick, red] -- (24);
+
+%    \node (31) at (4, 1.3) [circle, draw, thick, hsbo] {0,9};
+%    \node (32) at (4, -1.3) [circle, draw, thick, yellow!50!black!90] {0,3};
+%    \node (a) at (5.3, 1.3) [hsbo] {Apfel};
+%    \node (b) at (5.3, -1.3) [yellow!50!black!90] {Birne};
+   
+%    \draw (21)  [->, thick, hsbo] -- (31);
+%    \draw (22)  [->, thick, hsbo] -- (31);
+%    \draw (23)  [->, thick, hsbo] -- (31);
+%    \draw (24)  [->, thick, hsbo] -- (31);
+   
+%    \draw (21)  [->, thick, yellow!50!black!90] -- (32);
+%    \draw (22)  [->, thick, yellow!50!black!90] -- (32);
+%    \draw (23)  [->, thick, yellow!50!black!90] -- (32);
+%    \draw (24)  [->, thick, yellow!50!black!90] -- (32);
+   
+%   \node at (4.7, 1.3) [opacity=0.6] {\includegraphics[width=18mm]{graphics/check.png}};
+% \end{tikzpicture}
+
+% \end{frame}
+
+
+
+%%
+%\begin{itemize}[<+-| alert@+>]
+%\item Segmentierung des Textes in einzelne Wörter
+%\item Bilden von Stammformen (Einzahl, Konjugation, \ldots)
+%\item Entfernen von Stoppwörtern (der, die das, und, oder, \ldots) %(Wörter ohne Informationsgehalt) 
+%\item Erkennen der Funktionen einzelner Wörter im Satz (Subjekt, Verb, Objekt, Artikel, \ldots)
+%\item Berechnen relativer Worthäufigkeiten
+%\begin{itemize}
+%\item Wie oft kommt dieses Wort in dem Text vor, relativ zur Häufigkeit in allen Texten
+%\end{itemize}
+%\item Anwenden eines Klassifkationsalgorithmus
+%\end{itemize} 
+

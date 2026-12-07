@@ -1,0 +1,53 @@
+
+
+\begin{frame}[plain]
+\begin{tikzpicture}[overlay]
+  \node[anchor=north west,inner sep=0pt] at (-1.1,0.7) {
+  	\includegraphics[scale=0.12]{slides/graphics/vistatv-background.png}
+  };
+  \node[anchor=east] at (12,0.25) { \includegraphics[scale=0.15]{slides/graphics/hsbo.pdf}};
+
+\onslide<2-2|handout:1>{
+  \begin{scope}[shift={(3.5,-7.5)}]
+	\fill[fill=black,opacity=0.8] (0,-0.25) rectangle (9,1.25);
+  	\node[scale=2.5] at (4.5,0.5) {\color{white}Echtzeitdaten?};
+  \end{scope}
+}
+\end{tikzpicture}
+\end{frame}
+
+
+
+
+
+\begin{frame}[plain]
+\begin{tikzpicture}[overlay]
+  \node[anchor=north west,inner sep=0pt] at (-1.1,0.7) {
+  	\includegraphics[scale=0.12]{slides/graphics/vistatv-background.png}
+  };
+  \node[anchor=east] at (12,0.25) { \includegraphics[scale=0.15]{slides/graphics/hsbo.pdf}};
+
+
+  \fill[white,opacity=0.95] (0,-1) rectangle (11.25,-8);
+
+  \node at (5.625,-4.25) {
+  	\includegraphics[scale=0.3]{slides/graphics/vistatv-viewers.png}
+  };
+
+\onslide<2-|handout:1>{
+  \node[fill=white,scale=0.5,align=center] (W) at (6.5,-3.2) {\textbf{weibliche}\\\textbf{Zuschauer}};
+  \draw[thick,blue!70!red] (5.3,-3.5) -- (W.west);
+
+  \node[fill=white,scale=0.5,align=center] (M) at (8,-3.2) {\textbf{männliche}\\\textbf{Zuschauer}};
+  \draw[yellow!70!black,thick] (M.east) -- (9.4,-3.4);
+}
+
+\onslide<3-|handout:1>{
+  \draw[hsbo,thick] (5.075,-7.125) -- (5.075,-1.75); 
+  \node[anchor=north,scale=0.75,align=center] at (5.075,-7.125) {\color{hsbo}Mi, 14.3.\\\color{hsbo}20:15 Uhr};
+
+  \draw[hsbo,thick] (9.31,-7.125) -- (9.31,-1.75); 
+  \node[anchor=north,scale=0.75,align=center] at (9.31,-7.125) {\color{hsbo}Do, 15.3.\\\color{hsbo}20:15 Uhr};
+}
+\end{tikzpicture}
+\end{frame}

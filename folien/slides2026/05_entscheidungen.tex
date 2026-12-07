@@ -1,0 +1,319 @@
+%%
+%% Block 5 -- Von Daten zu Entscheidungen (ca. 10 min)
+%%
+\section{Von Daten zu Entscheidungen}
+\begin{frame}{}
+\sectionpage
+\end{frame}
+
+
+% --- Rückverfolgbarkeit --------------------------------------------
+\begin{frame}[fragile]{Zurück zur Reklamation}
+\vspace{-1ex}
+\textbf{Die Kamera prüft jede Platine am Ende von Linie 3}
+\begin{plaincode}[basicstyle=\ttfamily\scriptsize]
+{"uuid":"04A3F2B1", "ok":false, "fehler":["pos_3"]}
+\end{plaincode}
+\offen{echtes Format der Kamera-Nachricht}
+
+\pause
+\medskip
+\textbf{Verbunden mit dem RFID-Verlauf der Platine:}
+\smallskip
+\begin{center}
+{\footnotesize
+\begin{tabular}{llll}
+\textbf{Platine} & \textbf{Station} & \textbf{Zeit} & \\ \hline
+\ttfamily 04A3F2B1 & R1 Einlauf     & 17:05:02 & \\
+\ttfamily 04A3F2B1 & R2 Bestückung  & 17:05:12 & {\color{hsbo}\textbf{+4\,s länger als üblich}} \\
+\ttfamily 04A3F2B1 & R3             & 17:05:16 & \\
+\ttfamily 04A3F2B1 & Kamera         & 17:05:19 & {\color{hsbo}\textbf{Pos. 3 (Kondensator) fehlt}} \\
+\end{tabular}
+}
+\end{center}
+
+\pause
+\begin{itemize}
+  \item IDs der 200 reklamierten Radarsensoren $\Rightarrow$ Werk, Linie, Station, Uhrzeit
+\end{itemize}
+
+\kernaussage{Erst die Verbindung der Ströme macht aus einem Fehler eine Ursache.}
+\end{frame}
+
+
+% --- Drift ---------------------------------------------------------
+\begin{frame}{Langsam schlechter}
+\vspace{-1ex}
+\textbf{Abschnittszeit R1 $\rightarrow$ R2 auf Linie 3, über mehrere Tage} {\footnotesize\color{grau}(schematisch)}
+
+\begin{center}
+\begin{tikzpicture}[xscale=0.95,yscale=0.68]
+  \draw[thick,-{Latex}] (0,0) -- (10.4,0) node[right,font=\scriptsize] {Zeit};
+  \draw[thick,-{Latex}] (0,0) -- (0,3.2) node[above,font=\scriptsize] {Durchlaufzeit};
+
+  % gelerntes Normalverhalten
+  \onslide<2->{
+  \fill[green!50!black,opacity=0.15] (0,0.85) rectangle (10,1.55);
+  \node[font=\tiny,green!40!black,anchor=west] at (0.1,0.7) {gelerntes Normalverhalten};
+  }
+
+  % fester Schwellwert
+  \draw[hsbo,dashed,thick] (0,2.6) -- (10,2.6) node[right,font=\tiny,align=left] {fester\\Schwellwert};
+
+  % Messwerte
+  \draw[blau,thick] plot[domain=0:10,samples=120,smooth]
+     (\x,{1.2 + 0.2*max(0,\x-3) + 0.15*sin(\x*500) + 0.1*sin(\x*1300)});
+
+  \onslide<2->{
+  \draw[green!40!black,very thick] (5.0,0.3) -- (5.0,2.2);
+  \node[font=\tiny,green!40!black,align=center,fill=white] at (5.0,2.35) {Abweichung\\erkannt};
+  }
+  \draw[hsbo,very thick] (9.75,0.3) -- (9.75,2.9);
+\end{tikzpicture}
+\end{center}
+
+\begin{itemize}
+  \item Bestücker an R2 verschleißt -- \textbf{schleichend}; ein fester Schwellwert schlägt erst spät an
+  \item<2-> Besser: \textbf{Normalverhalten lernen} und Abweichungen erkennen -- online, auf dem Strom
+  \item<3-> Normalverhalten ändert sich (neues Produkt, neuer Takt) $\Rightarrow$ Modell muss \textbf{mitlernen} {\footnotesize\color{grau}(Frochte, 23.11.)}
+\end{itemize}
+\end{frame}
+
+
+% --- Die Antwort an den Kunden ------------------------------------
+\begin{frame}{Montag, 8:12 Uhr -- die Antworten}
+\vspace{-1ex}
+\renewcommand{\arraystretch}{1.2}
+\begin{center}
+{\footnotesize
+\begin{tabular}{@{}p{3.2cm}p{7.6cm}@{}}
+\textbf{Frage} & \textbf{Antwort aus den Datenströmen} \\ \hline
+Werk und Linie? & Bochum, Linie 3 -- über die Tag-IDs \\
+Seit wann? & Bestückzeit an R2 steigt seit 12 Tagen (Di., 14:10) \\
+Welche Platinen noch? & seitdem mit auffälliger Bestückzeit: \textbf{ca. 1.300}\\
+                      & {\color{grau}statt aller ca. 24.000 Platinen von Linie 3} \\
+Andere Werke betroffen? & nein -- die übrigen 39 Linien zeigen keine Drift \\
+\end{tabular}
+}
+\end{center}
+
+\pause
+\begin{center}
+\normalsize\textbf{Und hätten wir es früher merken können?}\\[1ex]
+\pause
+\normalsize \textbf{Ja} -- die Drift-Erkennung auf dem Strom hätte vor 12 Tagen\\
+nach wenigen Minuten angeschlagen. {\color{grau}\footnotesize (Zahlen fiktiv)}
+\end{center}
+
+\kernaussage{Echtzeit heißt hier: Linie stoppen, \emph{bevor} die Sensoren im Auto sind.}
+\end{frame}
+
+
+% --- Positionsabweichung als Frühindikator --------------------------
+\begin{frame}{Abweichung der Bauteil-Positionen}
+\vspace{-1ex}
+\textbf{Die AOI misst nicht nur \emph{ok / nicht ok} -- sondern auch, \emph{wie genau}}
+\smallskip
+
+\begin{center}
+\begin{tikzpicture}[xscale=0.47,yscale=0.7]
+  % NIO-Bereich
+  \fill[rot2!60] (0,2) rectangle (21,2.9);
+  \node[font=\tiny,hsbo,anchor=north west] at (0.2,2.9) {NIO -- außerhalb der Toleranz};
+  \draw[hsbo,dashed,thick] (0,2) -- (21,2) node[right,font=\tiny,align=left] {Toleranz};
+
+  % Achsen
+  \draw[thick,-{Latex}] (0,0) -- (21.6,0) node[right,font=\scriptsize] {Picks};
+  \draw[thick,-{Latex}] (0,0) -- (0,3.1) node[above,font=\scriptsize] {Versatz};
+
+  % Sägezahn: Versatz wächst mit den Picks seit der letzten Kalibrierung
+  \foreach \a/\b in {0/6,6/12} {
+    \draw[blau,thick] plot[domain=\a:\b,samples=40,smooth]
+      (\x,{0.3 + 0.22*(\x-\a) + 0.08*sin(\x*700) + 0.05*sin(\x*530)});
+    \draw[grau,dashed] (\b,0) -- (\b,2.9);
+    \node[font=\tiny,grau,anchor=north,align=center] at (\b,-0.05) {Kalibrierung};
+  }
+  \onslide<2->{
+  \draw[blau,thick] plot[domain=12:21,samples=60,smooth]
+      (\x,{0.3 + 0.22*(\x-12) + 0.08*sin(\x*700) + 0.05*sin(\x*530)});
+  \fill[hsbo] (19.7,2) circle (0.12);
+  \node[font=\tiny,hsbo,anchor=south east] at (19.6,2.1) {erste NIO-Platinen};
+  }
+\end{tikzpicture}
+\end{center}
+
+\begin{itemize}
+  \item LEGO-Motoren haben Spiel: mit jedem Pick \textbf{ungenauer}
+  \item<2-> Ohne Kalibrierung $\Rightarrow$ außerhalb der Toleranz $\Rightarrow$ \textbf{NIO}
+  \item<3-> Versatz wächst, \emph{bevor} Bauteile fehlen $\Rightarrow$ \textbf{Frühindikator}
+\end{itemize}
+\end{frame}
+
+
+% --- Kosten/Nutzen der Kalibrierung ---------------------------------
+\begin{frame}{Wann kalibrieren wir neu?}
+\vspace{-1ex}
+\begin{columns}[T]
+\begin{column}{0.46\textwidth}
+\footnotesize
+\textbf{\small Kalibrieren kostet}
+\begin{itemize}
+  \setlength{\itemsep}{0pt}
+  \item Linie steht -- \textbf{Produktion pausiert}
+  \item Stillstand = verlorene Platinen
+\end{itemize}
+\medskip
+\textbf{\small Nicht kalibrieren kostet}
+\begin{itemize}
+  \setlength{\itemsep}{0pt}
+  \item \textbf{NIO-Teile}: Ausschuss, Nacharbeit
+  \item unentdeckt: Feldausfall, Reklamation
+\end{itemize}
+\end{column}
+\begin{column}{0.52\textwidth}
+\onslide<2->{
+\begin{tikzpicture}[xscale=0.46,yscale=0.55]
+  \draw[thick,-{Latex}] (0,0) -- (9.6,0) node[below left,font=\tiny,align=right] {Picks bis zur\\Kalibrierung};
+  \draw[thick,-{Latex}] (0,0) -- (0,5.6) node[above,font=\scriptsize] {Kosten};
+  \draw[grau,thick] plot[domain=0.8:9,samples=50,smooth] (\x,{4/\x});
+  \node[font=\tiny,grau,anchor=west] at (0.9,5.2) {Stillstand};
+  \draw[hsbo,thick] plot[domain=0.8:9,samples=50,smooth] (\x,{0.05*\x*\x});
+  \node[font=\tiny,hsbo,anchor=north west] at (6.6,2.0) {NIO / Fehler};
+  \draw[blau,very thick] plot[domain=0.8:9,samples=50,smooth] (\x,{4/\x + 0.05*\x*\x});
+  \node[font=\tiny\bfseries,blau,anchor=south] at (8.4,4.8) {Summe};
+  \fill[blau] (3.42,1.75) circle (0.15);
+  \draw[blau,dashed] (3.42,0) -- (3.42,1.75);
+  \node[font=\tiny,blau,anchor=north] at (3.42,-0.05) {Optimum};
+\end{tikzpicture}
+}
+\end{column}
+\end{columns}
+
+\onslide<3->{
+\smallskip
+{\footnotesize\textbf{Strategien:} fest alle $N$ Picks \,|\, bei Schwellwert \,|\, \textbf{vorausschauend} (Prognose: \emph{wann ist die Toleranz erreicht?})}
+}
+
+\onslide<4->{
+\kernaussage{Die Schwelle ist eine wirtschaftliche Entscheidung --\\ die Daten aus dem Strom liefern die Grundlage.}
+}
+\end{frame}
+
+
+% --- Der Strom speist den Zwilling ---------------------------------
+\begin{frame}{Bild oder Ergebnis?}
+\vspace{-1.5ex}
+{\small Die AOI braucht volle Auflösung: \textbf{5--8\,MB pro Bild}, verlustfrei.}
+
+\vspace{-1ex}
+\begin{center}
+\footnotesize\renewcommand{\arraystretch}{0.9}
+\begin{tabular}{@{}lrr@{}}
+  & \textbf{Bild zur Zentrale} & \textbf{Ergebnis vom Edge} \\ \hline
+  pro Platine            & ca.\ 6,5\,MB              & ca.\ 200\,Byte \\
+  40 Linien, Takt 8\,s   & \textcolor{hsbo}{\textbf{ca.\ 260\,Mbit/s}} & ca.\ 1\,kB/s \\
+  7 Tage aufbewahren     & \textcolor{hsbo}{\textbf{ca.\ 20\,TB}}     & ca.\ 0,6\,GB \\
+  ein Bild übertragen    & WLAN ca.\ 1\,s            & wenige ms \\
+\end{tabular}
+\end{center}
+
+\onslide<2->{
+\vspace{-1ex}
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize,
+    box/.style={draw,rounded corners=2pt,align=center,minimum height=6mm,inner sep=2pt},
+    pfeil/.style={-{Latex},thick}]
+  \node[box] (kam) at (0,0) {Kamera};
+  \node[box,fill=blau!12,draw=blau] (edge) at (2.6,0) {Edge-Knoten\\(Auswertung)};
+  \node[box] (mqtt) at (6.4,0.5) {MQTT};
+  \node[box] (s3) at (6.4,-0.6) {Objektspeicher (S3 / MinIO)};
+  \node[box] (zen) at (9.0,0.5) {Zentrale};
+  \draw[pfeil] (kam) -- node[above,font=\tiny] {6,5\,MB} (edge);
+  \draw[pfeil,blau] (edge.east) ++(0,0.2) |- node[above,pos=0.72,font=\scriptsize,text=blau] {Ergebnis \emph{immer}} (mqtt);
+  \draw[pfeil,hsbo] (edge.east) ++(0,-0.2) |- node[below left,pos=0.5,font=\scriptsize,text=hsbo] {Bild nur bei NIO + 1\,\%} (s3);
+  \draw[pfeil] (mqtt) -- (zen);
+  \draw[pfeil,dashed,grau] (zen) |- (s3);
+\end{tikzpicture}
+\end{center}
+\vspace{-1ex}
+{\tiny\ttfamily\hspace*{1em}\{\char34 uuid\char34 :\,\char34 04A3F2B1\char34 ,\,\char34 io\char34 :\,false,\,\char34 bild\char34 :\,\char34 s3://aoi/bochum/linie3/04A3F2B1.png\char34 \}}
+\hfill{\tiny\color{grau}Claim-Check}
+}
+
+\onslide<3->{
+\vspace{-0.5ex}
+{\footnotesize\textbf{Preis:} kein Rohbild \,|\, Software auf 40 Knoten verteilen \,|\, wenig Rechenleistung}
+\vspace{-1ex}
+\kernaussage{Rechnen, wo die Daten entstehen --\\ verschicken, was man wirklich braucht.}
+}
+\end{frame}
+
+
+\begin{frame}{Der Strom speist den Zwilling}
+\vspace{-1ex}
+\textbf{Wo ist jede Platine \emph{gerade}?}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.85,transform shape,
+    rd/.style={circle,draw=hsbo,fill=rot2,thick,minimum size=0.6cm,font=\scriptsize\bfseries,inner sep=0}]
+  \fill[grau2] (0,0) rectangle (10,0.5);
+  \foreach \x/\rname in {1.2/R1,4.8/R2,7.2/R3,9.4/R4} { \node[rd] at (\x,0.25) {\rname}; }
+  \foreach \x/\tid in {2.6/B1,3.6/C7,6.0/D0,8.3/E3} {
+    \fill[green!50!black] (\x-0.25,0.1) rectangle (\x+0.25,0.4);
+    \node[font=\tiny\ttfamily,anchor=south] at (\x,0.55) {..\tid};
+  }
+\end{tikzpicture}
+\end{center}
+
+\begin{itemize}
+  \item Letztes Ereignis pro Platine = aktueller \textbf{Zustand} der Linie
+  \item Bestand, Durchlaufzeiten, Fehlerquoten -- laufend aktualisiert
+  \item Der \textbf{digitale Zwilling} braucht genau diesen Strom\\
+        {\footnotesize\color{grau} siehe Vortrag Kröger (2.11.)}
+  \item KI-Modelle in der Produktion brauchen Merkmale aus dem Strom\\
+        {\footnotesize\color{grau} siehe Vortrag Faller (16.11.)}
+\end{itemize}
+\end{frame}
+
+
+% --- Zusammenfassung -----------------------------------------------
+\begin{frame}{Zusammenfassung}
+\vspace{-1ex}
+\begin{center}
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}p{3.4cm}p{6.8cm}@{}}
+\textbf{Konzept} & \textbf{an unserer Linie} \\ \hline
+Ereignis \& Topic     & RFID-Lesung auf {\ttfamily .../linie3/rfid/r2} \\
+Zeitreihe             & Lesungen pro Reader, Tags vs. Fields \\
+Zustand               & Bestand auf der Linie \\
+Join + Timeout        & Durchlaufzeit pro Platine, „verschwundene“ Platinen \\
+Fenster               & Durchsatz pro 5 Minuten \\
+Event-Zeit, Watermark & verspätete Lesungen richtig zuordnen \\
+Datenqualität         & doppelte und fehlende Lesungen \\
+Partitionierung, Log  & von einer Linie zu 50 Werken \\
+Lernen auf dem Strom  & Drift der Durchlaufzeit erkennen \\
+\end{tabular}
+}
+\end{center}
+
+\kernaussage{Echtzeitdaten sind die Leitung zwischen Sensor und Entscheidung.}
+\end{frame}
+
+
+% --- Abschluss -----------------------------------------------------
+\begin{frame}{Vielen Dank!}
+\vspace{2ex}
+\begin{center}
+\Large Fragen?
+
+\vspace{4ex}
+\normalsize
+{\ttfamily christian.bockermann@hs-bochum.de}
+
+\vspace{6ex}
+\footnotesize\color{grau}
+Nächste Woche: Themen für Hausarbeiten und Projekte --\\
+u.\,a. rund um diese Linie.
+\end{center}
+\end{frame}

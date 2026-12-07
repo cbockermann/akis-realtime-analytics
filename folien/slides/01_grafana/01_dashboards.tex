@@ -1,0 +1,117 @@
+\subsection*{Grafana Dashboards}
+
+\begin{frame}{Grafana Dashboard}
+\textbf{Grafana Dashboard}
+
+\begin{itemize}
+	\item Menge von Visualisierungen
+	\item Interaktive Erstellung/Konfiguration im Browser
+	\item Jede Visualisierung ist mit einer oder mehreren Datenquellen verknüpft	
+	\item Definition eines Dashboards als JSON-Datei
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Grafana Dashboard}
+\textbf{Grafana Dashboard System}
+
+\begin{itemize}
+	\item Visualisierung ist ein Panel
+	\item Über Plugin mit der Datenquelle verbunden
+\end{itemize}
+
+\begin{center}
+\begin{figure}
+\includegraphics[scale=0.29]{graphics/grafana-dashboard-architecture.png}
+
+\hfill {\tiny Grafik von \url{https://grafana.com/docs/grafana/latest/fundamentals/dashboards-overview/}}
+\end{figure}
+\end{center}
+\end{frame}
+
+
+\begin{frame}{Grafana Dashboard}
+\vspace{-2ex}
+\textbf{Neues Dashboard erstellen}
+
+\begin{center}
+\includegraphics[scale=0.25]{graphics/grafana-new-dashboard.png}
+\end{center}
+\end{frame}
+
+\begin{frame}{Grafana Dashboard}
+\textbf{Beispiel: {\color{blau}Tankpreise}}
+
+\begin{center}
+\includegraphics[scale=0.4]{graphics/tankpreise-dataframe.png}
+\end{center}
+\end{frame}
+
+
+\begin{frame}[fragile]{Grafana Dashboard}
+
+\textbf{Tagesdurchschnitt Diesel-Preis}
+\medskip
+
+\begin{sql}
+SELECT DATE(date),AVG(diesel) 
+  FROM tankpreise GROUP BY DATE(date)
+\end{sql}
+
+\begin{center}
+\includegraphics[scale=0.75]{graphics/tankpreise-sql.png}
+\end{center}
+\end{frame}
+
+
+\begin{frame}{Grafana Visualisierung}
+\vspace{-2ex}
+\textbf{Visualisierung für Tankspreise (Durchschnitt Diesel-Preis)}
+
+\begin{center}
+\includegraphics[scale=0.25]{graphics/grafana-tankpreis-visualisation.png}
+\end{center}
+
+\end{frame}
+
+
+% \begin{frame}{Grafana Visualisierung}
+% \textbf{Optionen für Visualisierung}
+% \begin{tikzpicture}[overlay]
+% \node at (4,-2.8) {
+% 	\includegraphics[scale=0.35]{graphics/grafana-visualisation-options.png}
+% };
+% \end{tikzpicture}
+
+% \medskip
+% \begin{minipage}{0.5\textwidth}
+% \begin{itemize}
+% 	\item Jede Visualisierung hat Darstellungsoptionen
+% 	\item Farben, Linien, Legende,...
+% \end{itemize}
+% \end{minipage}
+
+% % \begin{minipage}[b]{0.4\textwidth}
+% % \begin{itemize}
+% % 	\item Jede Visualisierung hat Darstellungsoptionen
+% % 	\item Farben, Linien, Legende,...
+% % \end{itemize}
+% % \end{minipage}\begin{minipage}[t]{0.3\textwidth}
+% % \includegraphics[scale=0.35]{graphics/grafana-visualisation-options.png}
+% % \end{minipage}
+
+% \end{frame}
+
+
+% \begin{frame}{Grafana}
+% \vspace{-2ex}
+% \textbf{Grafana: {\color{blau}\ttfamily https://grafana.hsbo.de}}
+
+% \begin{center}
+% \includegraphics[scale=0.25]{graphics/grafana-hsbo-de.png}
+% \end{center}
+
+% \begin{center}
+% {\footnotesize Benutzername: {\ttfamily akis}\ \ Kennwort: {\ttfamily summerschool2023}}
+% \end{center}
+
+% \end{frame}
