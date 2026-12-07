@@ -8,12 +8,14 @@
 #   MQTT/WS     ws://localhost:8081/mqtt          (für Leitstand und Startseite)
 #   Grafana     http://localhost:8081/grafana/    (anonym lesend, admin s. .env)
 #   InfluxDB    http://localhost:8081/influxdb/
+#   Kafka-UI    http://localhost:8081/kafka/
 #   S3/RustFS   http://localhost:8081/storage     (Konsole der Bildablage, Zugang s. .env)
 #
-#   Direkt (für Entwicklung, auf einem Server nicht freigeben):
-#   MQTT        localhost:1883      (Websockets: 9001)
+#   Direkt (für Entwicklung): nur auf 127.0.0.1 gebunden, s. DIREKT_IP in .env.
+#   Achtung: Docker umgeht Firewalls wie ufw -- deshalb die Bindung an 127.0.0.1.
+#   MQTT        localhost:1883      (offen für M5Stacks/Studierende; Websockets: 9001)
 #   Kafka       localhost:9094      (im Docker-Netz: kafka:9092)
-#   Kafka-UI    http://localhost:8080
+#   Kafka-UI    http://localhost:8080/kafka/
 #   InfluxDB    http://localhost:8086
 #   Grafana     http://localhost:3000/grafana/
 #   S3/RustFS   http://localhost:9090/rustfs/console/, S3-API localhost:9000
@@ -51,7 +53,7 @@ services:
     restart: unless-stopped
     ports:
       - "1883:1883"
-      - "9001:9001"
+      - "${DIREKT_IP:-127.0.0.1}:9001:9001"
     volumes:
       - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
       - mosquitto-data:/mosquitto/data
@@ -60,7 +62,7 @@ services:
     image: apache/kafka:4.0.0
     restart: unless-stopped
     ports:
-      - "9094:9094"
+      - "${DIREKT_IP:-127.0.0.1}:9094:9094"
     environment:
       KAFKA_NODE_ID: 1
       KAFKA_PROCESS_ROLES: broker,controller
@@ -84,10 +86,11 @@ services:
     restart: unless-stopped
     depends_on: [kafka]
     ports:
-      - "8080:8080"
+      - "${DIREKT_IP:-127.0.0.1}:8080:8080"
     environment:
       KAFKA_CLUSTERS_0_NAME: ruhrplatine
       KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:9092
+      SERVER_SERVLET_CONTEXT_PATH: /kafka      # erreichbar über web unter /kafka/
 
   # --- Speichern und Sehen ----------------------------------------------------
 
@@ -95,7 +98,7 @@ services:
     image: influxdb:2.7
     restart: unless-stopped
     ports:
-      - "8086:8086"
+      - "${DIREKT_IP:-127.0.0.1}:8086:8086"
     environment:
       DOCKER_INFLUXDB_INIT_MODE: setup
       DOCKER_INFLUXDB_INIT_USERNAME: ${INFLUX_USER}
@@ -124,7 +127,7 @@ services:
     image: nginx:alpine
     restart: unless-stopped
     ports:
-      - "8081:80"
+      - "${WEB_PORT:-8081}:80"
     volumes:
       - ./web:/usr/share/nginx/html:ro
       - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
@@ -134,7 +137,7 @@ services:
     restart: unless-stopped
     depends_on: [influxdb]
     ports:
-      - "3000:3000"
+      - "${DIREKT_IP:-127.0.0.1}:3000:3000"
     environment:
       GF_SECURITY_ADMIN_USER: ${GRAFANA_USER}
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD}
@@ -158,8 +161,8 @@ services:
     image: rustfs/rustfs:latest
     restart: unless-stopped
     ports:
-      - "9000:9000"       # S3-API
-      - "9090:9001"       # Web-Konsole: http://localhost:9090/rustfs/console/
+      - "${DIREKT_IP:-127.0.0.1}:9000:9000"       # S3-API
+      - "${DIREKT_IP:-127.0.0.1}:9090:9001"       # Web-Konsole: http://localhost:9090/rustfs/console/
                           # (9001 ist auf dem Host schon Websockets von mosquitto)
     environment:
       RUSTFS_ACCESS_KEY: ${S3_USER}

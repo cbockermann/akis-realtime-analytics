@@ -32,7 +32,8 @@ docker/                 Simulations- und Demo-Umgebung
   .env.example          Vorlage für Zugangsdaten -> nach .env kopieren
   linie/                Python-Code: Operatoren, Generator, AOI-Auswertung
   web/                  Webseite der Ruhrplatine AG, darin leitstand/ (digitaler Zwilling)
-  nginx/                nginx-Konfiguration: Webseite + /mqtt, /grafana, /influxdb, /storage
+  nginx/                nginx-Konfiguration: Webseite + /mqtt, /grafana, /influxdb, /kafka, /storage
+  apache/               Beispiel für Apache als HTTPS-Reverse-Proxy davor
   generator/fabrik.yaml welche Werke, Linien und Stationen simuliert werden
   grafana/, telegraf/,  Konfiguration der Dienste
   mosquitto/
@@ -79,27 +80,39 @@ Alles Webbasierte liefert ein nginx (Dienst `web`) unter **einer** Adresse aus:
 | `ws://localhost:8081/mqtt` | MQTT über WebSocket (für Leitstand und Startseite) |
 | <http://localhost:8081/grafana/> | Grafana (lesend ohne Login) |
 | <http://localhost:8081/influxdb/> | InfluxDB |
+| <http://localhost:8081/kafka/> | Kafka-UI |
 | <http://localhost:8081/storage> | S3-Bildablage (RustFS-Konsole); auch die S3-API ist hier erreichbar |
 
-Direkt erreichbar (für Entwicklung; auf einem Server nicht freigeben):
+Direkt erreichbar (für Entwicklung; nur an `127.0.0.1` gebunden, außer MQTT 1883 – s. `DIREKT_IP`):
 
 | Dienst | Adresse |
 |---|---|
 | MQTT (mosquitto) | `localhost:1883`, Websockets `9001` |
 | Kafka | `localhost:9094` (im Docker-Netz `kafka:9092`) |
-| Kafka-UI | <http://localhost:8080> |
+| Kafka-UI | <http://localhost:8080/kafka/> |
 | InfluxDB | <http://localhost:8086> |
 | Grafana | <http://localhost:3000/grafana/> |
 | S3-Bildablage (RustFS) | <http://localhost:9090/rustfs/console/> (Konsole), S3-API `localhost:9000` |
 
-**Hinter einem Reverse Proxy** genügt es, Port 8081 weiterzuleiten (mit WebSocket-Upgrade
-für `/mqtt`) und in `docker/.env` die öffentliche Adresse von Grafana zu setzen, z.B.
-`GRAFANA_ROOT_URL=https://demo.example.org/grafana/`. Die Seiten verwenden nur relative
-Pfade bzw. `wss://` bei HTTPS. Zwei Kniffe stecken in `docker/nginx/default.conf`:
-InfluxDB kennt keinen Unterpfad (nginx setzt den Basispfad der Oberfläche um und leitet
-`/api/v2` weiter), und die RustFS-Konsole spricht S3 mit dem eigenen Ursprung (signierte
-S3-Anfragen an `/` gehen an RustFS). Für Mosquitto auf 1883 (M5Stacks der echten Linie)
-braucht es weiterhin eine eigene Freigabe.
+**Hinter einem Reverse Proxy** (z.B. Apache mit HTTPS) genügt es, alles an den nginx
+weiterzuleiten – Beispiel in `docker/apache/akis-demo.conf`:
+
+```
+Browser --https/wss--> Apache :443 --http/ws--> nginx :8081 --> mosquitto, grafana, influxdb, kafka-ui, s3
+```
+
+- In `docker/.env`: `WEB_PORT=127.0.0.1:8081` (nginx nur für den Proxy) und
+  `GRAFANA_ROOT_URL=https://<server>/grafana/`.
+- Im Proxy: `ProxyPreserveHost On`, `X-Forwarded-Proto: https` und WebSocket-Upgrade.
+  WebSockets braucht es für `/mqtt` (Leitstand, Startseite) und `/grafana/api/live/ws`;
+  die Kafka-UI nutzt Server-Sent Events (nicht puffern).
+- Die Seiten verwenden nur relative Pfade und bei HTTPS automatisch `wss://`.
+- Alle anderen Ports sind an `127.0.0.1` gebunden (Docker umgeht Firewalls wie ufw).
+  Offen bleibt nur MQTT 1883 für die M5Stacks der echten Linie.
+
+Zwei Kniffe stecken in `docker/nginx/default.conf`: InfluxDB kennt keinen Unterpfad (nginx
+setzt den Basispfad der Oberfläche um und leitet `/api/v2` weiter), und die RustFS-Konsole
+spricht S3 mit dem eigenen Ursprung (signierte S3-Anfragen an `/` gehen an RustFS).
 
 Weitere Ziele: `make stack-logs`, `make stack-down`, `make stack-reset` (löscht auch
 alle gespeicherten Daten). Alle Ziele stehen in `docker/Makefile`.
