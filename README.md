@@ -31,7 +31,8 @@ docker/                 Simulations- und Demo-Umgebung
   compose.yaml          Docker-Stack (MQTT, Kafka, InfluxDB, Grafana, S3, ...)
   .env.example          Vorlage für Zugangsdaten -> nach .env kopieren
   linie/                Python-Code: Operatoren, Generator, AOI-Auswertung
-  leitstand/            Leitstand-Webseite (digitaler Zwilling, MQTT über WebSocket)
+  web/                  Webseite der Ruhrplatine AG, darin leitstand/ (digitaler Zwilling)
+  nginx/                nginx-Konfiguration: Webseite + /mqtt, /grafana, /influxdb, /storage
   generator/fabrik.yaml welche Werke, Linien und Stationen simuliert werden
   grafana/, telegraf/,  Konfiguration der Dienste
   mosquitto/
@@ -69,15 +70,36 @@ make stack-up                         # Grundstack
 make stack-demo                       # ... zusätzlich simulierte Linien
 ```
 
+Alles Webbasierte liefert ein nginx (Dienst `web`) unter **einer** Adresse aus:
+
+| Pfad | Dienst |
+|---|---|
+| <http://localhost:8081/> | Webseite der Ruhrplatine AG (Einstieg) |
+| <http://localhost:8081/leitstand/> | Leitstand (Parameter `?werk=bochum`) |
+| `ws://localhost:8081/mqtt` | MQTT über WebSocket (für Leitstand und Startseite) |
+| <http://localhost:8081/grafana/> | Grafana (lesend ohne Login) |
+| <http://localhost:8081/influxdb/> | InfluxDB |
+| <http://localhost:8081/storage> | S3-Bildablage (RustFS-Konsole); auch die S3-API ist hier erreichbar |
+
+Direkt erreichbar (für Entwicklung; auf einem Server nicht freigeben):
+
 | Dienst | Adresse |
 |---|---|
-| Leitstand | <http://localhost:8081> (Einstieg, Parameter `?werk=bochum`) |
 | MQTT (mosquitto) | `localhost:1883`, Websockets `9001` |
 | Kafka | `localhost:9094` (im Docker-Netz `kafka:9092`) |
 | Kafka-UI | <http://localhost:8080> |
 | InfluxDB | <http://localhost:8086> |
-| Grafana | <http://localhost:3000> (lesend ohne Login) |
+| Grafana | <http://localhost:3000/grafana/> |
 | S3-Bildablage (RustFS) | <http://localhost:9090/rustfs/console/> (Konsole), S3-API `localhost:9000` |
+
+**Hinter einem Reverse Proxy** genügt es, Port 8081 weiterzuleiten (mit WebSocket-Upgrade
+für `/mqtt`) und in `docker/.env` die öffentliche Adresse von Grafana zu setzen, z.B.
+`GRAFANA_ROOT_URL=https://demo.example.org/grafana/`. Die Seiten verwenden nur relative
+Pfade bzw. `wss://` bei HTTPS. Zwei Kniffe stecken in `docker/nginx/default.conf`:
+InfluxDB kennt keinen Unterpfad (nginx setzt den Basispfad der Oberfläche um und leitet
+`/api/v2` weiter), und die RustFS-Konsole spricht S3 mit dem eigenen Ursprung (signierte
+S3-Anfragen an `/` gehen an RustFS). Für Mosquitto auf 1883 (M5Stacks der echten Linie)
+braucht es weiterhin eine eigene Freigabe.
 
 Weitere Ziele: `make stack-logs`, `make stack-down`, `make stack-reset` (löscht auch
 alle gespeicherten Daten). Alle Ziele stehen in `docker/Makefile`.
@@ -126,18 +148,23 @@ mosquitto_pub -t ruhrplatine/brno/linie1/sim/set -m '{"start": true}'
 
 Alle Befehle und Parameter stehen in `docker/linie/generator.py`.
 
-### Leitstand
+### Webseite und Leitstand
 
-Der Leitstand (`docker/leitstand/`, <http://localhost:8081>) zeigt die Fabrik als
+Die Startseite (`docker/web/index.html`, <http://localhost:8081>) stellt die fiktive
+Ruhrplatine AG vor: Produkt (Radarsensor), Fertigung, Werke und die LEGO-Modelllinie mit
+einer kleinen Live-Anzeige. Das Bild der LEGO-Linie gehört nach
+`docker/web/bilder/lego-linie.jpg`; fehlt es, zeigt die Seite einen Platzhalter.
+
+Der Leitstand (`docker/web/leitstand/`, <http://localhost:8081/leitstand/>) zeigt die Fabrik als
 schematischen digitalen Zwilling: Linien mit Stationen und laufenden Platinen, Kennzahlen,
 Meldungen und den MQTT-Verkehr. Er ist eine statische Seite (nginx), die sich direkt per
-MQTT über WebSocket (Port 9001) mit dem Broker verbindet – ohne eigenes Backend. Knöpfe für
+MQTT über WebSocket (`/mqtt`) mit dem Broker verbindet – ohne eigenes Backend. Knöpfe für
 Kalibrieren, Einlauf stoppen, AOI-Modus und Not-Aus schicken Befehle an `.../sim/set`;
 echte Linien (ohne `sim/state`) werden nur angezeigt. Von jeder Linie führt ein Link ins
 Grafana-Dashboard.
 
-URL-Parameter: `?werk=bochum`, `?broker=ws://host:9001`, `?grafana=http://host:3000`.
-Auf einem Server müssen dafür die Ports 8081 und 9001 erreichbar sein.
+URL-Parameter: `?werk=bochum`, `?broker=ws://host:9001/`, `?grafana=http://host:3000/grafana`.
+Ohne Parameter nutzt der Leitstand dieselbe Adresse wie die Seite (`/mqtt`, `/grafana`).
 
 ### Ohne Docker
 

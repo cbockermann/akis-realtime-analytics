@@ -2,14 +2,21 @@
 #
 #   docker compose up -d          (im Ordner docker/, oder: make stack-up)
 #
+#   Alles Webbasierte unter einer Adresse (nginx, Dienst "web") -- für einen Reverse Proxy:
+#   Webseite    http://localhost:8081/            (Ruhrplatine AG, Startseite)
+#   Leitstand   http://localhost:8081/leitstand/  (digitaler Zwilling)
+#   MQTT/WS     ws://localhost:8081/mqtt          (für Leitstand und Startseite)
+#   Grafana     http://localhost:8081/grafana/    (anonym lesend, admin s. .env)
+#   InfluxDB    http://localhost:8081/influxdb/
+#   S3/RustFS   http://localhost:8081/storage     (Konsole der Bildablage, Zugang s. .env)
+#
+#   Direkt (für Entwicklung, auf einem Server nicht freigeben):
 #   MQTT        localhost:1883      (Websockets: 9001)
 #   Kafka       localhost:9094      (im Docker-Netz: kafka:9092)
 #   Kafka-UI    http://localhost:8080
 #   InfluxDB    http://localhost:8086
-#   Leitstand   http://localhost:8081   (digitaler Zwilling, live über MQTT/WebSocket)
-#   Grafana     http://localhost:3000   (anonym lesend, admin s. .env)
-#   S3/RustFS   http://localhost:9090/rustfs/console/  (Bildablage für AOI-Bilder, Zugang s. .env)
-#               S3-API: localhost:9000
+#   Grafana     http://localhost:3000/grafana/
+#   S3/RustFS   http://localhost:9090/rustfs/console/, S3-API localhost:9000
 #
 # Datenfluss:
 #   RFID (M5Stack) --MQTT--> mosquitto --+--> telegraf --------> influxdb --> grafana
@@ -111,14 +118,16 @@ services:
     volumes:
       - ./telegraf/telegraf.conf:/etc/telegraf/telegraf.conf:ro
 
-  # Leitstand: statische Seite, spricht selbst MQTT über WebSocket (mosquitto :9001)
-  leitstand:
+  # Webseite der Ruhrplatine AG mit Leitstand (/leitstand/): statische Seiten,
+  # der Leitstand spricht selbst MQTT über WebSocket (mosquitto :9001)
+  web:
     image: nginx:alpine
     restart: unless-stopped
     ports:
       - "8081:80"
     volumes:
-      - ./leitstand:/usr/share/nginx/html:ro
+      - ./web:/usr/share/nginx/html:ro
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
 
   grafana:
     image: grafana/grafana-oss:11.3.0
@@ -129,6 +138,10 @@ services:
     environment:
       GF_SECURITY_ADMIN_USER: ${GRAFANA_USER}
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD}
+      # Grafana läuft unter /grafana/ (über den web-Dienst). Öffentliche Adresse in .env setzen,
+      # wenn ein Reverse Proxy davor steht, z.B. GRAFANA_ROOT_URL=https://demo.example.org/grafana/
+      GF_SERVER_ROOT_URL: ${GRAFANA_ROOT_URL:-http://localhost:8081/grafana/}
+      GF_SERVER_SERVE_FROM_SUB_PATH: "true"
       GF_AUTH_ANONYMOUS_ENABLED: "true"        # Studierende sehen das Dashboard ohne Login
       GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
       GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/linie.json

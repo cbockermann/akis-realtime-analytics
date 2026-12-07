@@ -10,11 +10,11 @@
 //   <firma>/<werk>/<linie>/sim/set          {"kalibrieren": true}, {"not_aus": true}, ...
 //
 // URL-Parameter: ?werk=bochum  ?broker=ws://host:9001  ?grafana=http://host:3000
+// Standard: alles über dieselbe Adresse wie die Seite (nginx: /mqtt und /grafana)
 
 const P = new URLSearchParams(location.search);
-const HOST = location.hostname || "localhost";
-const BROKER = P.get("broker") || `ws://${HOST}:9001`;
-const GRAFANA = (P.get("grafana") || `http://${HOST}:3000`) + "/d/akis-linie";
+const BROKER = P.get("broker") || `${location.protocol === "https:" ? "wss" : "ws"}://${location.host || "localhost:8081"}/mqtt`;
+const GRAFANA = (P.get("grafana") || "/grafana") + "/d/akis-linie";
 const FIRMA = P.get("firma") || "ruhrplatine";
 const TOLERANZ = 1.5;                                  // mm, wie aoi_auswertung.py
 const STANDARD_STATIONEN = { r1: 0, r2: 3, r3: 6, r4: 8 };
