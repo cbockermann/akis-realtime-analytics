@@ -1,0 +1,325 @@
+%%
+%% Anhang -- Themen für Hausarbeiten (WS 2026/27)
+%% Eigenständig: hausarbeiten2026.tex, im Vortrag als Anhang (akis2026.tex)
+%%
+% Kasten für ein Thema (außerhalb der Frames definiert, wegen #1)
+\tikzset{thema/.style={draw=#1,fill=#1!8,thick,rounded corners=0.6ex,text width=3.55cm,
+                       minimum height=3.9cm,align=left,inner sep=2mm,anchor=north}}
+
+\section{Themen für Hausarbeiten}
+\begin{frame}{}
+\sectionpage
+\end{frame}
+
+
+% --- Rahmen, Zeitplan, Bewertung: AUSKOMMENTIERT ----------------------
+% Modalitäten werden noch mit den anderen Dozenten abgestimmt.
+% Zum Aktivieren: führendes "% " in den folgenden Zeilen entfernen.
+% % --- Rahmen --------------------------------------------------------
+% \begin{frame}{Hausarbeiten: der Rahmen}
+% \vspace{-1ex}
+% \begin{columns}[T]
+% \begin{column}{0.5\textwidth}
+% \small
+% \textbf{Bearbeitung}
+% \begin{itemize}
+%   \item allein oder zu zweit
+%   \item je Thema: \textbf{Kern} (allein) \\ + \textbf{Erweiterung} (zu zweit)
+%   \item Start: Repository mit dem Demo-Stack {\footnotesize\color{grau}(läuft lokal)}
+% \end{itemize}
+%
+% \medskip
+% \textbf{Abgabe}
+% \begin{itemize}
+%   \item praktischer Teil im Git-Repository, reproduzierbar
+%   \item Bericht, \textbf{6--8 Seiten}
+%   \item Präsentation, 15\,min inkl.\ Demo
+% \end{itemize}
+% \end{column}
+% \begin{column}{0.46\textwidth}
+% \small
+% \textbf{Gliederung des Berichts}
+% \begin{enumerate}
+%   \item Frage
+%   \item Vorgehen
+%   \item Entscheidungen -- begründet
+%   \item Auswertung -- gemessen
+%   \item Grenzen
+% \end{enumerate}
+% \end{column}
+% \end{columns}
+% \end{frame}
+%
+%
+% \begin{frame}{Hausarbeiten: Zeitplan und Bewertung}
+% \vspace{1ex}
+% \begin{center}
+% \begin{tikzpicture}[font=\footnotesize,
+%     punkt/.style={circle,fill=hsbo,inner sep=0,minimum size=2.4mm}]
+%   \draw[thick,grau1] (0,0) -- (10.4,0);
+%   \node[punkt] at (0.4,0) {};  \node[above=1.5mm,align=center] at (0.4,0) {Ausgabe\\Dezember};
+%   \node[punkt] at (3.0,0) {};  \node[above=1.5mm,align=center] at (3.0,0) {Projektskizze\\1 Seite};
+%   \node[punkt,fill=grau1] at (5.6,0) {}; \node[above=1.5mm,align=center,grau] at (5.6,0) {Weihnachten:\\lokal arbeiten};
+%   \node[punkt] at (8.0,0) {};  \node[above=1.5mm,align=center] at (8.0,0) {Zwischenstand\\Mitte Januar};
+%   \node[punkt] at (10.1,0) {}; \node[above=1.5mm,align=center] at (10.1,0) {Abgabe\\Ende Januar};
+% \end{tikzpicture}
+% \end{center}
+%
+% \vspace{2ex}
+% \begin{columns}[T]
+% \begin{column}{0.4\textwidth}
+% \textbf{Gewichtung}
+%
+% \smallskip
+% \begin{tabular}{@{}lr@{}}
+% praktischer Teil & 40\,\% \\
+% Bericht          & 30\,\% \\
+% Präsentation     & 30\,\% \\
+% \end{tabular}
+% \end{column}
+% \begin{column}{0.55\textwidth}
+% \textbf{Worauf es ankommt}
+% \begin{itemize}
+%   \item Behauptungen sind \textbf{gemessen}, nicht geschätzt
+%   \item Entscheidungen sind \textbf{begründet}
+%   \item andere können es \textbf{nachbauen}
+% \end{itemize}
+% \end{column}
+% \end{columns}
+% \end{frame}
+
+
+% --- Übersicht -----------------------------------------------------
+\begin{frame}{Drei Themen}
+\vspace{-1ex}
+\begin{center}
+\begin{tikzpicture}[font=\small]
+  \node[thema=hsbo] (a) at (0,0) {%
+    {\Large\bfseries\color{hsbo} A}\\[0.5ex]
+    \textbf{Bild oder Ergebnis?}\\[1ex]
+    {\footnotesize Zentrale, Edge- oder Hybrid-Auswertung -- was kostet was?\\[1ex]
+    \color{grau}Schwerpunkt: messen und abwägen}};
+  \node[thema=blau] (b) at (4.0,0) {%
+    {\Large\bfseries\color{blau} B}\\[0.5ex]
+    \textbf{AOI robust machen}\\[1ex]
+    {\footnotesize Klassische Bildverarbeitung oder KI -- wann versagt was?\\[1ex]
+    \color{grau}Schwerpunkt: Bildverarbeitung, Daten}};
+  \node[thema=green!50!black] (c) at (8.0,0) {%
+    {\Large\bfseries\color{green!50!black} C}\\[0.5ex]
+    \textbf{OPC UA für die LEGO-Fabrik}\\[1ex]
+    {\footnotesize Wo wären die Einstiegspunkte für einen Industriestandard?\\[1ex]
+    \color{grau}Schwerpunkt: Recherche, Modellierung}};
+\end{tikzpicture}
+\end{center}
+
+\vfill
+{\small Alle drei Themen gehen \textbf{ohne Hardware}: Demo-Stack, Generator und echte Bilder der
+Pi-Kamera aus der LEGO-Linie.}
+\end{frame}
+
+
+% --- A: Bild oder Ergebnis? ----------------------------------------
+\begin{frame}{A \textperiodcentered{} Bild oder Ergebnis?}
+\vspace{-1ex}
+{\small\textbf{Ausgangslage:} Die AOI-Kamera liefert pro Platine ein Bild mit \textbf{5--8\,MB}.
+Wo wird es ausgewertet -- und was muss dafür übers Netz?}
+
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize,
+    box/.style={draw,rounded corners=2pt,align=center,minimum height=6mm,inner sep=3pt},
+    pfeil/.style={-{Latex},thick}]
+  \node[box] (k1) at (0,1.6) {Kamera};
+  \node[box,fill=rot2,draw=hsbo] (z1) at (6.4,1.6) {Zentrale\\wertet aus};
+  \draw[pfeil,hsbo] (k1) -- node[above] {\textbf{ganzes Bild}, 6,5\,MB} (z1);
+  \node[anchor=west,font=\footnotesize\bfseries] at (8.0,1.6) {zentral};
+
+  \node[box] (k2) at (0,0.5) {Kamera};
+  \node[box,fill=blau!12,draw=blau] (e2) at (2.4,0.5) {Edge};
+  \node[box] (z2) at (6.4,0.5) {Zentrale};
+  \draw[pfeil] (k2) -- (e2);
+  \draw[pfeil,blau] (e2) -- node[above] {nur Ergebnis, 200\,B} (z2);
+  \node[anchor=west,font=\footnotesize\bfseries] at (8.0,0.5) {edge};
+
+  \node[box] (k3) at (0,-0.6) {Kamera};
+  \node[box,fill=blau!12,draw=blau] (e3) at (2.4,-0.6) {Edge};
+  \node[box] (z3) at (6.4,-0.6) {Zentrale};
+  \node[box] (s3) at (4.6,-1.4) {S3};
+  \draw[pfeil] (k3) -- (e3);
+  \draw[pfeil,blau] (e3) -- node[above] {Ergebnis} (z3);
+  \draw[pfeil,hsbo] (e3) |- node[below,pos=0.75] {NIO-Bilder} (s3);
+  \node[anchor=west,font=\footnotesize\bfseries] at (8.0,-0.6) {hybrid};
+\end{tikzpicture}
+\end{center}
+
+\textbf{Leitfrage:} Welche Variante für welche Fabrik -- und ab wann lohnt sich Edge?
+
+{\footnotesize\color{grau}Im Demo-Stack schon eingebaut: Umschalten per \texttt{\{\char34 aoi\_modus\char34 :\,\char34 edge\char34 \}} an \texttt{sim/set}.}
+\end{frame}
+
+\begin{frame}{A \textperiodcentered{} Die Aufgabe}
+\vspace{-1ex}
+\begin{columns}[T]
+\begin{column}{0.52\textwidth}
+\small
+\textbf{Kern} {\footnotesize\color{grau}(allein)}
+\begin{itemize}
+  \item die drei Modi vermessen: \\
+        Latenz, Datenrate, Speicher
+  \item mit \textbf{echten Bildern}: \\
+        Auflösung, PNG oder JPEG?
+  \item hochrechnen auf 40 Linien, 6 Werke
+\end{itemize}
+
+\medskip
+\textbf{Erweiterung} {\footnotesize\color{grau}(zu zweit)}
+\begin{itemize}
+  \item Ab welcher Bildqualität kippt die Erkennung?
+\end{itemize}
+\end{column}
+\begin{column}{0.44\textwidth}
+\small
+\textbf{Ergebnis}
+\begin{itemize}
+  \item Messaufbau und Messreihen
+  \item Empfehlung, begründet mit Zahlen
+\end{itemize}
+
+\medskip
+\textbf{Startpunkte}
+{\footnotesize
+\begin{itemize}
+  \item \texttt{generator.py}: \texttt{aoi\_modus}, \texttt{aoi\_format}, \texttt{aoi\_aufloesung}
+  \item Kennzahl \texttt{kpi/aoi\_datenrate}, Panel \emph{AOI: Datenmenge}
+  \item Bilddatensatz der Pi-Kamera
+\end{itemize}}
+\end{column}
+\end{columns}
+\end{frame}
+
+
+% --- B: AOI robust machen ------------------------------------------
+\begin{frame}{B \textperiodcentered{} AOI robust machen}
+\vspace{-1ex}
+\textbf{Ausgangslage:} Die AOI erkennt die drei Steine heute über ihre \textbf{Farbe}
+(Farbton, Sättigung). Das ist schnell -- aber wie robust?
+
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize,bild/.style={inner sep=0,draw=grau1}]
+  \node[bild] (io)  at (0,0)   {\includegraphics[width=3.2cm]{graphics/aoi_io-foto.jpg}};
+  \node[bild] (nio) at (3.6,0) {\includegraphics[width=3.2cm]{graphics/aoi_nio-foto.jpg}};
+  \node[bild] (syn) at (7.2,0) {\includegraphics[width=3.2cm]{graphics/aoi_synthetisch.jpg}};
+  \node[below=1mm] at (io.south)  {echt: IO};
+  \node[below=1mm] at (nio.south) {echt: NIO -- gelb fehlt};
+  \node[below=1mm] at (syn.south) {synthetisch (Generator)};
+\end{tikzpicture}
+\end{center}
+
+\textbf{Leitfrage:} Wann versagt die Farbauswertung -- und hilft KI, auch wenn sie
+mit \emph{synthetischen} Bildern trainiert wurde?
+\end{frame}
+
+\begin{frame}{B \textperiodcentered{} Die Aufgabe}
+\vspace{-1ex}
+\begin{columns}[T]
+\begin{column}{0.52\textwidth}
+\small
+\textbf{Kern} {\footnotesize\color{grau}(allein)}
+\begin{itemize}
+  \item Farbauswertung auf \textbf{echten Bildern} bewerten
+  \item Störungen erzeugen: Licht, Drehung, Verdeckung
+  \item Wo und warum versagt sie?
+\end{itemize}
+
+\medskip
+\textbf{Erweiterung} {\footnotesize\color{grau}(zu zweit)}
+\begin{itemize}
+  \item eigener Klassifikator (z.\,B.\ vortrainiertes CNN)
+  \item synthetisch trainieren, echt testen
+\end{itemize}
+\end{column}
+\begin{column}{0.44\textwidth}
+\small
+\textbf{Ergebnis}
+\begin{itemize}
+  \item Konfusionsmatrix, typische Fehlerbilder
+  \item Empfehlung: Welche Methode für die Linie?
+\end{itemize}
+
+\medskip
+\textbf{Startpunkte}
+{\footnotesize
+\begin{itemize}
+  \item \texttt{aoi\_auswertung.py} -- die heutige Auswertung
+  \item \texttt{aoi\_bild.py} -- beliebig viele beschriftete Bilder
+  \item Bilddatensatz der Pi-Kamera
+\end{itemize}}
+\end{column}
+\end{columns}
+\end{frame}
+
+
+% --- C: OPC UA -----------------------------------------------------
+\begin{frame}{C \textperiodcentered{} OPC UA für die LEGO-Fabrik}
+\vspace{-1ex}
+\textbf{Ausgangslage:} Unsere Linie spricht \emph{einfaches JSON über MQTT}.
+In der Industrie ist \textbf{OPC UA} der Standard -- mit Informationsmodellen statt Topics.
+
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize,
+    box/.style={draw,rounded corners=2pt,align=center,minimum height=6mm,inner sep=3pt,minimum width=2.1cm},
+    frage/.style={circle,fill=green!50!black,text=white,font=\scriptsize\bfseries,inner sep=1pt,minimum size=4mm},
+    pfeil/.style={-{Latex},thick}]
+  \node[box] (geraet) at (0,0) {RFID-Leser,\\Kamera, Motoren};
+  \node[box] (gw) at (3.6,0) {Gateway\\pro Linie};
+  \node[box] (zen) at (7.2,0) {Leitstand,\\MES};
+  \draw[pfeil] (geraet) -- (gw);
+  \draw[pfeil] (gw) -- (zen);
+  \node[frage] at (0,0.75) {1};  \node[anchor=west] at (0.25,0.75) {OPC-UA-Server auf dem Gerät?};
+  \node[frage] at (3.6,-0.75) {2};  \node[anchor=west] at (3.85,-0.75) {oder im Gateway?};
+  \node[frage] at (5.4,0.75) {3};  \node[anchor=west] at (5.65,0.75) {Client/Server oder PubSub über MQTT?};
+\end{tikzpicture}
+\end{center}
+
+\textbf{Leitfrage:} Wo wären die Einstiegspunkte, wenn wir die LEGO-Fabrik
+\emph{industriell} anbinden wollten -- und was gewinnen wir gegenüber JSON über MQTT?
+\end{frame}
+
+\begin{frame}{C \textperiodcentered{} Die Aufgabe}
+\vspace{-1ex}
+\begin{columns}[T]
+\begin{column}{0.52\textwidth}
+\small
+\textbf{Kern: Recherche} {\footnotesize\color{grau}(allein)}
+\begin{itemize}
+  \item \textbf{Informationsmodell:} Linie, Station, RFID, Kamera \\
+        {\footnotesize\color{grau}Companion Specs: AutoID, Machine Vision, \dots}
+  \item \textbf{Architektur:} Server auf Gerät, Gateway oder zentral
+  \item \textbf{Transport:} Client/Server, PubSub, MQTT, Sparkplug B
+\end{itemize}
+
+\medskip
+\textbf{Erweiterung} {\footnotesize\color{grau}(zu zweit)}
+\begin{itemize}
+  \item Prototyp: OPC-UA-Server, gespeist aus dem Generator
+\end{itemize}
+\end{column}
+\begin{column}{0.44\textwidth}
+\small
+\textbf{Ergebnis}
+\begin{itemize}
+  \item Landkarte der Optionen: \\
+        Aufwand, Nutzen, Risiken
+  \item Empfehlung für Linie 3
+\end{itemize}
+
+\medskip
+\textbf{Startpunkte}
+{\footnotesize
+\begin{itemize}
+  \item OPC Foundation: Spezifikationen
+  \item Python \texttt{asyncua}, UaExpert als Client
+  \item unser Topic-Schema als Vergleich
+\end{itemize}}
+\end{column}
+\end{columns}
+\end{frame}

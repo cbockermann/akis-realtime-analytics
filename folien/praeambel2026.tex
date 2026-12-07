@@ -1,0 +1,77 @@
+%% Gemeinsame Präambel der Foliensätze 2026 (Vortrag und Hausarbeiten)
+%%
+\usepackage{ngerman}
+\usepackage{tikz}
+\usepackage{varwidth}
+\usepackage{eurosym}
+\usepackage{xcolor}
+
+\usetikzlibrary{arrows,mindmap,trees}
+\usetikzlibrary{matrix,overlay-beamer-styles,arrows,mindmap,trees,positioning,arrows.meta,shapes,shapes.misc}
+\usetikzlibrary{decorations.pathreplacing,angles,quotes,calc,fit,backgrounds}
+
+\usetheme[numbering=fullbar]{hsbo}
+\usecolortheme{hsbo}
+
+\setcounter{tocdepth}{1}
+
+%% ------------------------------------------------------------------
+%% Hilfsmakros
+%% ------------------------------------------------------------------
+
+% Noch offene Punkte -- erscheinen rot auf der Folie.
+% Für die finale Fassung: \renewcommand{\offen}[1]{} setzen.
+\newcommand{\offen}[1]{{\color{rot}\scriptsize[offen: #1]}}
+
+% Platzhalter für Fotos, die noch gemacht werden müssen.
+% \platzhalter{Breite}{Höhe}{Beschreibung}
+\newcommand{\platzhalter}[3]{%
+  \tikz{\draw[grau1,fill=grau2!40,dashed,thick] (0,0) rectangle (#1,#2);
+        \node[align=center,text width=#1 cm - 4mm,font=\footnotesize,grau] at (#1/2,#2/2) {Foto:\\#3};}%
+}
+
+% Kernaussage einer Folie, unten zentriert
+\newcommand{\kernaussage}[1]{%
+  \vfill
+  \begin{center}
+  \tikz{\node[fill=blau2,rounded corners=0.5ex,inner sep=1.2ex,text width=0.85\textwidth,align=center] {\textbf{#1}};}
+  \end{center}
+}
+
+% Live-Demo-Markierung im Folientitel
+\newcommand{\live}{Live:\ }
+
+%% SQL-Listings (aus der alten Fassung)
+\lstdefinestyle{mySQL}{
+	language={SQL},
+	showtabs=true,
+	tab=,
+	tabsize=2,
+	basicstyle=\ttfamily\footnotesize,
+	keywordstyle=\ttfamily\color{keywordcolour},
+	showstringspaces=false,
+	alsoletter={1234567890},
+	rulecolor=\color{black!20},
+	framexleftmargin=1ex,
+	framextopmargin=0.5ex,
+	framexbottommargin=0.5ex,
+	framexrightmargin=1ex,
+	backgroundcolor=\color{black!4},
+	breakindent=.5\textwidth,frame=tb,breaklines=true,
+	xleftmargin=.05\textwidth, xrightmargin=.05\textwidth
+}
+\lstnewenvironment{sql}[1][]{\lstset{style=mySQL,#1}}{}
+
+%% Einfache Text-Listings (JSON, Shell, Line-Protocol)
+\lstdefinestyle{plain}{
+	basicstyle=\ttfamily\footnotesize,
+	showstringspaces=false,
+	rulecolor=\color{black!20},
+	backgroundcolor=\color{black!4},
+	frame=tb,
+	framexleftmargin=1ex,
+	xleftmargin=.05\textwidth, xrightmargin=.05\textwidth,
+	breaklines=true
+}
+\lstnewenvironment{plaincode}[1][]{\lstset{style=plain,#1}}{}
+
