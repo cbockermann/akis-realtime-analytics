@@ -172,9 +172,8 @@ ruhrplatine/bochum/linie3/kpi/...
 \begin{frame}[fragile]{\live Wir hören mit}
 \textbf{Auf der Kommandozeile}
 \begin{plaincode}[basicstyle=\ttfamily\scriptsize]
-mosquitto_sub -h <broker> -t 'ruhrplatine/bochum/#' -v
+mosquitto_sub -h mqtt.hsbo.de -t 'ruhrplatine/bochum/#' -v
 \end{plaincode}
-\offen{Broker-Adresse im Seminarraum}
 
 \textbf{In Python} {\footnotesize(paho-mqtt)}
 \begin{python}
@@ -186,7 +185,7 @@ def on_message(client, userdata, msg):
 api = mqtt.CallbackAPIVersion.VERSION2
 client = mqtt.Client(api)
 client.on_message = on_message
-client.connect("<broker>")
+client.connect("mqtt.hsbo.de")
 client.subscribe("ruhrplatine/bochum/linie3/rfid/+")
 client.loop_forever()
 \end{python}
