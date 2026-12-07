@@ -31,6 +31,7 @@ docker/                 Simulations- und Demo-Umgebung
   compose.yaml          Docker-Stack (MQTT, Kafka, InfluxDB, Grafana, S3, ...)
   .env.example          Vorlage für Zugangsdaten -> nach .env kopieren
   linie/                Python-Code: Operatoren, Generator, AOI-Auswertung
+  leitstand/            Leitstand-Webseite (digitaler Zwilling, MQTT über WebSocket)
   generator/fabrik.yaml welche Werke, Linien und Stationen simuliert werden
   grafana/, telegraf/,  Konfiguration der Dienste
   mosquitto/
@@ -70,6 +71,7 @@ make stack-demo                       # ... zusätzlich simulierte Linien
 
 | Dienst | Adresse |
 |---|---|
+| Leitstand | <http://localhost:8081> (Einstieg, Parameter `?werk=bochum`) |
 | MQTT (mosquitto) | `localhost:1883`, Websockets `9001` |
 | Kafka | `localhost:9094` (im Docker-Netz `kafka:9092`) |
 | Kafka-UI | <http://localhost:8080> |
@@ -107,8 +109,11 @@ Zur Laufzeit lässt er sich per MQTT steuern, z.B.:
 ```bash
 # Linie langsamer werden lassen / Bauteile wandern lassen
 mosquitto_pub -t ruhrplatine/bochum/linie4/sim/set -m '{"drift": 0.003, "aoi_drift": 0.05}'
-# Kalibrieren: Drift zurücksetzen
+# Kalibrieren: Drift zurücksetzen, Linie steht dafür kalibrier_dauer Sekunden (Standard 10)
 mosquitto_pub -t ruhrplatine/bochum/linie4/sim/set -m '{"kalibrieren": true}'
+# Not-Aus auslösen und wieder freigeben
+mosquitto_pub -t ruhrplatine/bochum/linie2/sim/set -m '{"not_aus": true}'
+mosquitto_pub -t ruhrplatine/bochum/linie2/sim/set -m '{"not_aus": false}'
 # Stau an Station r3 für 30 s
 mosquitto_pub -t ruhrplatine/bochum/linie2/sim/set -m '{"stau_jetzt": {"station": "r3", "dauer": 30}}'
 # Modul r2 verliert 20 s das WLAN und liefert danach gepuffert nach
@@ -120,6 +125,19 @@ mosquitto_pub -t ruhrplatine/brno/linie1/sim/set -m '{"start": true}'
 ```
 
 Alle Befehle und Parameter stehen in `docker/linie/generator.py`.
+
+### Leitstand
+
+Der Leitstand (`docker/leitstand/`, <http://localhost:8081>) zeigt die Fabrik als
+schematischen digitalen Zwilling: Linien mit Stationen und laufenden Platinen, Kennzahlen,
+Meldungen und den MQTT-Verkehr. Er ist eine statische Seite (nginx), die sich direkt per
+MQTT über WebSocket (Port 9001) mit dem Broker verbindet – ohne eigenes Backend. Knöpfe für
+Kalibrieren, Einlauf stoppen, AOI-Modus und Not-Aus schicken Befehle an `.../sim/set`;
+echte Linien (ohne `sim/state`) werden nur angezeigt. Von jeder Linie führt ein Link ins
+Grafana-Dashboard.
+
+URL-Parameter: `?werk=bochum`, `?broker=ws://host:9001`, `?grafana=http://host:3000`.
+Auf einem Server müssen dafür die Ports 8081 und 9001 erreichbar sein.
 
 ### Ohne Docker
 

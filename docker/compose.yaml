@@ -6,6 +6,7 @@
 #   Kafka       localhost:9094      (im Docker-Netz: kafka:9092)
 #   Kafka-UI    http://localhost:8080
 #   InfluxDB    http://localhost:8086
+#   Leitstand   http://localhost:8081   (digitaler Zwilling, live über MQTT/WebSocket)
 #   Grafana     http://localhost:3000   (anonym lesend, admin s. .env)
 #   S3/RustFS   http://localhost:9090/rustfs/console/  (Bildablage für AOI-Bilder, Zugang s. .env)
 #               S3-API: localhost:9000
@@ -109,6 +110,15 @@ services:
       INFLUX_BUCKET: ${INFLUX_BUCKET}
     volumes:
       - ./telegraf/telegraf.conf:/etc/telegraf/telegraf.conf:ro
+
+  # Leitstand: statische Seite, spricht selbst MQTT über WebSocket (mosquitto :9001)
+  leitstand:
+    image: nginx:alpine
+    restart: unless-stopped
+    ports:
+      - "8081:80"
+    volumes:
+      - ./leitstand:/usr/share/nginx/html:ro
 
   grafana:
     image: grafana/grafana-oss:11.3.0

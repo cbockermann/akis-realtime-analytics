@@ -48,7 +48,11 @@ Steuerung zur Laufzeit über MQTT -- JSON an <firma>/<werk>/<linie>/sim/set:
                                          aoi_aufloesung)
     {"aoi_modus": "edge"}                zentral | edge | hybrid
     {"kalibrieren": true}                Drift-Zähler zurücksetzen (Takt und
-                                         Bestückung)
+                                         Bestückung); die Linie steht dafür
+                                         kalibrier_dauer Sekunden still
+    {"not_aus": true} / {"not_aus": false}
+                                         Band steht sofort (alle Platinen bleiben,
+                                         wo sie sind) / Freigabe nach Quittieren
     {"stau_jetzt": {"station": "r3", "dauer": 30}}
                                          Station r3 hält alle Platinen 30 s fest
     {"offline": {"station": "r2", "dauer": 20, "puffern": true}}
@@ -80,7 +84,7 @@ import time
 PARAMETER = {"takt", "jitter", "dup", "miss", "late", "late_delay",
              "stau", "stau_dauer", "drift",
              "aoi_jitter", "aoi_rot", "aoi_drift", "aoi_fehlt",
-             "aoi_stichprobe", "aoi_aufloesung"}
+             "aoi_stichprobe", "aoi_aufloesung", "kalibrier_dauer"}
 TEXT_PARAMETER = {"aoi_modus": ("zentral", "edge", "hybrid"), "aoi_format": ("png", "jpeg")}
 
 STANDARD = {
@@ -104,6 +108,7 @@ STANDARD = {
     "aoi_format": "png",    # Bildformat beim Verschicken / Ablegen
     "aoi_aufloesung": 2.5,  # Faktor zur Grundauflösung 790x685 (2,5 -> ca. 6 MB als PNG)
     "aoi_stichprobe": 0.01, # hybrid: Anteil IO-Bilder, die trotzdem abgelegt werden
+    "kalibrier_dauer": 10.0,  # s Stillstand der Linie beim Kalibrieren
 }
 
 _mqtt = None
@@ -260,13 +265,54 @@ class Linie:
         self.platinen = 0
         self.pause = False
         self.aktiv = True
+        # Stillstand (Not-Aus, Kalibrierung): alle Ereignisse der Linie warten
+        self.halt_gruende: set[str] = set()
+        self.halt_seit = None
+        self.verschiebung = 0.0                  # Summe aller Stillstände in s
+        self.wartend: list = []
+        self.kal_bis = None
         self.rng = random.Random(f"{gen.args.seed}/{self.prefix}")
         self.neue_richtungen()
         if self.kamera:
             gen.plan.am(time.time() + 10, self.datenrate)
         # versetzt starten, damit nicht alle Linien im Gleichtakt laufen
-        gen.plan.am(time.time() + 2 + self.rng.uniform(0, self.p["takt"]), self.einlauf)
+        self.am(time.time() + 2 + self.rng.uniform(0, self.p["takt"]), lambda tt: self.einlauf())
         self.zustand_melden()
+
+    # --- Zeitplan der Linie: hält bei Stillstand an ------------------------
+
+    def am(self, t: float, aktion):
+        """aktion(t_tatsaechlich) zum Zeitpunkt t -- verschoben um jeden Stillstand."""
+        v = self.verschiebung
+        self.gen.plan.am(t, lambda: self._ausfuehren(t, aktion, v))
+
+    def _ausfuehren(self, t: float, aktion, v: float):
+        if not self.aktiv:
+            return
+        if self.halt_gruende:                    # Linie steht: Ereignis zurückstellen
+            self.wartend.append((t, aktion, v))
+            return
+        if v != self.verschiebung:               # seit der Planung gab es Stillstand
+            tn, vn = t + (self.verschiebung - v), self.verschiebung
+            self.gen.plan.am(tn, lambda: self._ausfuehren(tn, aktion, vn))
+            return
+        aktion(t)
+
+    def anhalten(self, grund: str):
+        if not self.halt_gruende:
+            self.halt_seit = time.time()
+        self.halt_gruende.add(grund)
+
+    def freigeben(self, grund: str):
+        self.halt_gruende.discard(grund)
+        if self.halt_gruende or self.halt_seit is None:
+            return
+        self.verschiebung += time.time() - self.halt_seit
+        self.halt_seit = None
+        wartend, self.wartend = self.wartend, []
+        for t, aktion, v in wartend:
+            tn, vn = t + (self.verschiebung - v), self.verschiebung
+            self.gen.plan.am(tn, lambda tn=tn, a=aktion, vn=vn: self._ausfuehren(tn, a, vn))
 
     # --- Ablauf ------------------------------------------------------------
 
@@ -283,7 +329,7 @@ class Linie:
                 if len(self.strecke) > 1 and rng.random() < p["stau"] else None
             self.ankunft(tag, 0, time.time(), tempo, stau_bei)
         abstand = max(0.5, rng.gauss(p["takt"], p["takt"] * 0.05))
-        self.gen.plan.am(time.time() + abstand, self.einlauf)
+        self.am(time.time() + abstand, lambda tt: self.einlauf())
 
     def ankunft(self, tag: str, i: int, t: float, tempo: float, stau_bei,
                 gewartet: bool = False):
@@ -297,24 +343,24 @@ class Linie:
             station.freigabe = max(station.freigabe, station.blockiert_bis) \
                 + self.rng.uniform(0.5, 1.0)
             tf = station.freigabe
-            self.gen.plan.am(tf, lambda: self.ankunft(tag, i, tf, tempo, stau_bei, True))
+            self.am(tf, lambda tt: self.ankunft(tag, i, tt, tempo, stau_bei, True))
             return
         if i == stau_bei:
             stau_bei = None
             t += self.p["stau_dauer"] * self.rng.uniform(0.5, 1.5)
-            self.gen.plan.am(t, lambda: self.ankunft(tag, i, t, tempo, stau_bei))
+            self.am(t, lambda tt: self.ankunft(tag, i, tt, tempo, stau_bei))
             return
 
         self.lesen(station, tag, t)
         if self.kamera and name == self.aoi.get("nach"):
             t_k = t + float(self.aoi.get("versatz", 1.0))
             n = self.platinen_seit_kalibrierung
-            self.gen.plan.am(t_k, lambda: self.pruefen(tag, t_k, n))
+            self.am(t_k, lambda tt: self.pruefen(tag, tt, n))
 
         if i + 1 < len(self.strecke):
             abschnitt = (self.strecke[i + 1][1] - self.strecke[i][1]) * tempo
             t_next = t + max(0.1, abschnitt + self.rng.gauss(0, self.p["jitter"]))
-            self.gen.plan.am(t_next, lambda: self.ankunft(tag, i + 1, t_next, tempo, stau_bei))
+            self.am(t_next, lambda tt: self.ankunft(tag, i + 1, tt, tempo, stau_bei))
 
     def lesen(self, station: Station, tag: str, t: float):
         p, rng = self.p, self.rng
@@ -328,7 +374,7 @@ class Linie:
             zustellung = t_lesung + rng.uniform(0.005, 0.05)
             if rng.random() < p["late"]:
                 zustellung += p["late_delay"] * rng.uniform(0.5, 1.5)
-            self.gen.plan.am(zustellung, lambda pl=payload: station.lesung(pl))
+            self.am(zustellung, lambda tt, pl=payload: station.lesung(pl))
             t_lesung += rng.uniform(0.1, 0.4)
 
     # --- AOI-Kamera ----------------------------------------------------------
@@ -407,6 +453,17 @@ class Linie:
             elif k == "kalibrieren" and v:
                 self.platinen_seit_kalibrierung = 0
                 self.neue_richtungen()
+                dauer = self.p["kalibrier_dauer"]
+                if dauer > 0 and "kalibrierung" not in self.halt_gruende:
+                    self.anhalten("kalibrierung")
+                    self.kal_bis = time.time() + dauer
+                    self.gen.plan.am(self.kal_bis, self._kalibrierung_fertig)
+            elif k == "not_aus":
+                if v:
+                    self.anhalten("not_aus")
+                    self.gen.log(f"{self.prefix}: NOT-AUS")
+                else:
+                    self.freigeben("not_aus")
             elif k == "pause":
                 self.pause = bool(v)
             elif k == "stau_jetzt":
@@ -424,8 +481,16 @@ class Linie:
         self.gen.log(f"{self.prefix}: {json.dumps(cmd)}")
         self.zustand_melden()
 
+    def _kalibrierung_fertig(self):
+        self.kal_bis = None
+        self.freigeben("kalibrierung")
+        self.gen.log(f"{self.prefix}: Kalibrierung abgeschlossen")
+        self.zustand_melden()
+
     def zustand(self) -> dict:
         return {**self.p, "stationen": dict(self.strecke), "pause": self.pause,
+                "not_aus": "not_aus" in self.halt_gruende,
+                "kalibrierung_bis": self.kal_bis,
                 "platinen": self.platinen,
                 "platinen_seit_kalibrierung": self.platinen_seit_kalibrierung,
                 "aoi": self.aoi if self.kamera else False,

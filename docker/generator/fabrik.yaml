@@ -36,6 +36,7 @@ standard:
   aoi_format: png      # png (verlustfrei) oder jpeg
   aoi_aufloesung: 2.5  # 2.5 -> ca. 2000x1700 px, als PNG ca. 6 MB pro Bild
   aoi_stichprobe: 0.01 # hybrid: Anteil IO-Bilder, die trotzdem abgelegt werden
+  kalibrier_dauer: 10  # s Stillstand der Linie beim Kalibrieren
 
 werke:
 
