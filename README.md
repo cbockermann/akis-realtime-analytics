@@ -28,7 +28,7 @@ folien/                 Foliensatz (LaTeX Beamer, Theme der HS Bochum)
   python/               Hilfsskripte für Abbildungen der älteren Fassung
 
 docker/                 Simulations- und Demo-Umgebung
-  compose.yaml          Docker-Stack (MQTT, Kafka, InfluxDB, Grafana, MinIO, ...)
+  compose.yaml          Docker-Stack (MQTT, Kafka, InfluxDB, Grafana, S3, ...)
   .env.example          Vorlage für Zugangsdaten -> nach .env kopieren
   linie/                Python-Code: Operatoren, Generator, AOI-Auswertung
   generator/fabrik.yaml welche Werke, Linien und Stationen simuliert werden
@@ -52,7 +52,7 @@ make alt        # ältere Fassung -> folien/main.pdf
 ```
 RFID-Stationen (M5Stack) --MQTT--> mosquitto --+--> telegraf -----------> InfluxDB --> Grafana
 AOI-Kamera (Raspberry Pi) --MQTT-->            +--> mqtt-kafka ---------> Kafka    --> Kafka-UI
-                          --S3 (NIO-Bilder)--> MinIO
+                          --S3 (NIO-Bilder)--> RustFS
                                                +--> bestand, durchlaufzeit, aoi
                                                        |  Kennzahlen per MQTT (.../kpi/...)
                                                        +--> telegraf --> InfluxDB
@@ -75,7 +75,7 @@ make stack-demo                       # ... zusätzlich simulierte Linien
 | Kafka-UI | <http://localhost:8080> |
 | InfluxDB | <http://localhost:8086> |
 | Grafana | <http://localhost:3000> (lesend ohne Login) |
-| MinIO (Bildablage) | <http://localhost:9090> (Konsole), S3-API `localhost:9000` |
+| S3-Bildablage (RustFS) | <http://localhost:9090/rustfs/console/> (Konsole), S3-API `localhost:9000` |
 
 Weitere Ziele: `make stack-logs`, `make stack-down`, `make stack-reset` (löscht auch
 alle gespeicherten Daten). Alle Ziele stehen in `docker/Makefile`.

@@ -7,14 +7,15 @@
 #   Kafka-UI    http://localhost:8080
 #   InfluxDB    http://localhost:8086
 #   Grafana     http://localhost:3000   (anonym lesend, admin s. .env)
-#   MinIO       http://localhost:9090   (Bildablage für AOI-Bilder, Zugang s. .env)
+#   S3/RustFS   http://localhost:9090/rustfs/console/  (Bildablage für AOI-Bilder, Zugang s. .env)
+#               S3-API: localhost:9000
 #
 # Datenfluss:
 #   RFID (M5Stack) --MQTT--> mosquitto --+--> telegraf --------> influxdb --> grafana
 #                                        +--> mqtt-kafka ------> kafka   --> kafka-ui
 #                                        +--> bestand, durchlaufzeit --MQTT (kpi/...)--+
 #   AOI-Kamera (Raspberry Pi) --MQTT (aoi/bild | aoi/ergebnis)--> aoi --MQTT (kpi/aoi_...)--+
-#                             --S3 (nur NIO-Bilder, Modus hybrid)--> minio
+#                             --S3 (nur NIO-Bilder, Modus hybrid)--> s3 (RustFS)
 #                                                                                      v
 #                                                                     telegraf --> influxdb
 #
@@ -129,18 +130,20 @@ services:
       - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
       - grafana-data:/var/lib/grafana
 
-  minio:
-    image: minio/minio:latest
+  # S3-kompatibler Objektspeicher (RustFS; MinIO veröffentlicht keine Images mehr)
+  s3:
+    image: rustfs/rustfs:latest
     restart: unless-stopped
-    command: ["server", "/data", "--console-address", ":9090"]
     ports:
       - "9000:9000"       # S3-API
-      - "9090:9090"       # Web-Konsole (9001 ist schon Websockets von mosquitto)
+      - "9090:9001"       # Web-Konsole: http://localhost:9090/rustfs/console/
+                          # (9001 ist auf dem Host schon Websockets von mosquitto)
     environment:
-      MINIO_ROOT_USER: ${MINIO_USER}
-      MINIO_ROOT_PASSWORD: ${MINIO_PASSWORD}
+      RUSTFS_ACCESS_KEY: ${S3_USER}
+      RUSTFS_SECRET_KEY: ${S3_PASSWORD}
+      RUSTFS_CONSOLE_ENABLE: "true"
     volumes:
-      - minio-data:/data
+      - s3-data:/data
 
   # --- Brücken und Operatoren (Python, linie/) ----------------------------------
 
@@ -170,11 +173,11 @@ services:
     <<: *python
     profiles: [demo]
     command: ["python", "generator.py", "--broker", "mosquitto", "--config", "/config/fabrik.yaml",
-              "--minio", "minio:9000"]
-    depends_on: [mosquitto, minio]
+              "--s3", "s3:9000"]
+    depends_on: [mosquitto, s3]
     environment:
-      MINIO_USER: ${MINIO_USER}
-      MINIO_PASSWORD: ${MINIO_PASSWORD}
+      S3_USER: ${S3_USER}
+      S3_PASSWORD: ${S3_PASSWORD}
     volumes:
       - ./generator:/config:ro
 
@@ -183,4 +186,4 @@ volumes:
   kafka-data:
   influxdb-data:
   grafana-data:
-  minio-data:
+  s3-data:

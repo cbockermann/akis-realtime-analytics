@@ -22,7 +22,7 @@ nach Station r3 die Palette mit den drei Steinen fotografiert. Drei Modi
     Payload   {"time": ..., "uuid": ..., "station_id": "aoi", "io": false,
                "gruende": ["gelb fehlt"], "steine": {"gruen": {"dx_mm": ...}, ...}}
   hybrid   wie edge; bei NIO und als Stichprobe (aoi_stichprobe) landet das Bild
-           zusätzlich in der Bildablage (MinIO), das Ergebnis enthält den
+           zusätzlich in der Bildablage (S3), das Ergebnis enthält den
            Verweis: "bild": "s3://aoi/bochum/linie2/1796663112_04A3F2B1.png"
            (Claim-Check-Muster)
 
@@ -594,10 +594,10 @@ def main():
     p.add_argument("--password", default=os.environ.get("MQTT_PASSWORD"))
     p.add_argument("--seed", default=os.environ.get("SEED", "1"),
                    help="Zufallsstartwert (gleiche Geräte-IDs bleiben ohnehin gleich)")
-    p.add_argument("--minio", default=os.environ.get("MINIO"),
-                   help="Bildablage MinIO/S3 host:port (Zugang: MINIO_USER, MINIO_PASSWORD)")
+    p.add_argument("--s3", default=os.environ.get("S3"),
+                   help="Bildablage S3 host:port (Zugang: S3_USER, S3_PASSWORD)")
     p.add_argument("--ablage", default=os.environ.get("ABLAGE", "daten/aoi_bilder"),
-                   help="Bildablage als Ordner, falls kein --minio")
+                   help="Bildablage als Ordner, falls kein --s3")
     p.add_argument("--toleranz", type=float, default=1.5, help="Edge-Auswertung: mm")
     p.add_argument("--toleranz-winkel", type=float, default=10.0, help="Edge-Auswertung: Grad")
     p.add_argument("--liste", action="store_true", help="nur Linien anzeigen, nicht senden")

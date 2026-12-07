@@ -1,7 +1,7 @@
 # AKIS Seminar -- Simulationsumgebung (im Ordner docker/)
 #
 #   Docker-Stack
-#   make stack-up       MQTT, Kafka, InfluxDB, Grafana, MinIO und Operatoren starten
+#   make stack-up       MQTT, Kafka, InfluxDB, Grafana, S3-Bildablage und Operatoren starten
 #   make stack-demo     ... zusätzlich Demo-Generator (simulierte Linien, Profil demo)
 #   make stack-down     Stack stoppen
 #   make stack-logs     Logs verfolgen

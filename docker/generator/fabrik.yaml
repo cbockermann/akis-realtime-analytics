@@ -32,7 +32,7 @@ standard:
   aoi_drift: 0.0       # Wanderung in mm pro Platine seit der letzten Kalibrierung
   aoi_fehlt: 0.01      # Wahrscheinlichkeit, dass ein Stein fehlt
   aoi_modus: zentral   # zentral: ganzes Bild per MQTT | edge: nur Ergebnis
-                       # hybrid: Ergebnis + NIO-Bilder in MinIO (Claim-Check)
+                       # hybrid: Ergebnis + NIO-Bilder in S3 (Claim-Check)
   aoi_format: png      # png (verlustfrei) oder jpeg
   aoi_aufloesung: 2.5  # 2.5 -> ca. 2000x1700 px, als PNG ca. 6 MB pro Bild
   aoi_stichprobe: 0.01 # hybrid: Anteil IO-Bilder, die trotzdem abgelegt werden
