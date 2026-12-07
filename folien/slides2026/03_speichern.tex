@@ -119,17 +119,27 @@
 
 
 % --- Grafana live --------------------------------------------------
-\begin{frame}[fragile]{\live Das Dashboard}
+\begin{frame}{\live Das Dashboard}
+\vspace{-1.5ex}
+\begin{center}
+\includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{graphics/grafana-dashboard.png}
+\end{center}
+\end{frame}
+
+
+% --- Ein Panel im Detail -------------------------------------------
+\begin{frame}[fragile]{Ein Panel im Detail}
 \vspace{-1ex}
 \begin{center}
-\platzhalter{10}{3.6}{Grafana-Dashboard der Linie (Screenshot als Rückfall, falls live nicht geht)}
+\includegraphics[width=\textwidth,height=0.36\textheight,keepaspectratio]{graphics/grafana-lesungen.png}
 \end{center}
 
-\textbf{Abfrage: Lesungen pro Reader und Minute} {\footnotesize (Flux)}
+\textbf{Die Abfrage dahinter: Lesungen pro Station und Minute} {\footnotesize (Flux)}
 \begin{plaincode}[basicstyle=\ttfamily\scriptsize]
 from(bucket: "akis")
   |> range(start: -15m)
-  |> filter(fn: (r) => r._measurement == "rfid" and r._field == "uuid")
+  |> filter(fn: (r) => r._measurement == "rfid")
+  |> filter(fn: (r) => r._field == "uuid")
   |> group(columns: ["station_id"])
   |> aggregateWindow(every: 1m, fn: count)
 \end{plaincode}

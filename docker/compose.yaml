@@ -113,7 +113,11 @@ services:
   telegraf:
     image: telegraf:1.32
     restart: unless-stopped
-    depends_on: [mosquitto, influxdb]
+    # Telegraf verliert nach einem Neustart von mosquitto/influxdb still die Verbindung
+    # (meldet "Connected", schreibt aber nichts mehr) -- dann mit neu starten
+    depends_on:
+      mosquitto: { condition: service_started, restart: true }
+      influxdb:  { condition: service_started, restart: true }
     environment:
       INFLUX_TOKEN: ${INFLUX_TOKEN}
       INFLUX_ORG: ${INFLUX_ORG}
