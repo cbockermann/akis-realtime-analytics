@@ -1,0 +1,312 @@
+%% Handout for topic C: OPC UA for the LEGO factory (English version of handout_opcua.tex)
+%% Concept: data flows of the LEGO factory with OPC UA -- focused on real-time KPI reporting
+\documentclass[10pt]{scrartcl}
+\newcommand{\handoutenglisch}{}
+\newcommand{\handoutkurz}{Topic C: OPC UA}
+\input{handout-praeambel}
+
+\begin{document}
+
+\handouttitel{C}{OPC UA for the LEGO Factory}{A concept for the data flows -- from the device to the KPI in real time}
+
+\section{What it is about}
+Our LEGO factory runs a mix of devices side by side: microcontrollers at the RFID readers, two LEGO hubs
+for the robot and the conveyor belt, and a Raspberry Pi with a camera. RFID reads and inspection results
+arrive as \emph{plain JSON over MQTT}, e.\,g.\
+\texttt{\{\char34 time\char34: ..., \char34 uuid\char34: \char34 04A3F2B1\char34, \char34 station\_id\char34: \char34 r2\char34\}}.
+This is easy to build -- but \emph{what} the fields mean is only written down in our documentation.
+
+In industry, \textbf{OPC UA} has become the established standard for this: it does not only transport data,
+it also describes \emph{what} the data means. Your task is to develop a \textbf{concept} for handling the data
+flows of the LEGO factory with OPC UA. The yardstick is what the data is ultimately needed for:
+\textbf{real-time reporting of key performance indicators} (KPIs) in the control room.
+
+\begin{leitfrage}
+\textbf{Guiding question:} Which data does real-time reporting of the target KPIs of the LEGO factory
+need -- and how does it get from the devices to the dashboard with OPC UA: complete, with the right
+timestamps and fast enough?
+\end{leitfrage}
+
+\section{The test setup: the LEGO factory}
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize,
+    rd/.style={circle,draw=hsbo,fill=rot2,thick,minimum size=5.5mm,font=\scriptsize\bfseries,inner sep=0},
+    st/.style={rectangle,draw=blau,fill=blau2,rounded corners=1pt,align=center,minimum height=6mm,inner sep=2pt},
+    ger/.style={rectangle,draw=gruen,fill=gruen!8,rounded corners=1pt,align=center,inner sep=2pt,font=\scriptsize}]
+  % conveyor belt
+  \fill[grau2] (0,0) rectangle (13,0.45);
+  \foreach \x in {0.25,0.75,...,12.75} { \draw[grau1] (\x,0) -- (\x,0.45); }
+  \draw[-{Latex},thick,grau] (0.2,-0.25) -- (12.8,-0.25) node[pos=0.1,below,font=\scriptsize] {conveyor belt};
+  % stations
+  \node[st] (mag) at (0.7,1.25)  {Magazine\\(board feeder)};
+  \node[st] (pp)  at (5.0,1.25)  {Pick \& place\\(assembly)};
+  \node[st] (aoi) at (10.6,1.25) {AOI camera};
+  \draw[-{Latex},thick] (mag.south) -- (0.7,0.5);
+  % RFID
+  \node[rd] (r1) at (2.2,0.22) {R1};
+  \node[rd] (r2) at (7.0,0.22) {R2};
+  \node[rd] (r3) at (9.2,0.22) {R3};
+  \node[rd] (r4) at (12.4,0.22) {R4};
+  % devices
+  \node[ger] (hb) at (0.7,2.45) {Spike hub B\\belt + magazine};
+  \node[ger] (ha) at (5.0,2.45) {Spike hub A\\robot};
+  \node[ger] (pi) at (10.6,2.45) {Raspberry Pi\\+ Pi camera};
+  \node[ger,anchor=north] (esp) at (7.2,-0.9) {one ESP32 (Wi-Fi) per RFID station};
+  \draw[gruen,dashed] (hb) -- (mag); \draw[gruen,dashed] (ha) -- (pp); \draw[gruen,dashed] (pi) -- (aoi);
+  \foreach \r in {r1,r2,r3,r4} \draw[gruen,dashed] (\r.south) -- (esp.north);
+\end{tikzpicture}
+\end{center}
+
+{\small
+\begin{tabularx}{\textwidth}{@{}>{\bfseries}p{2.7cm} p{3.4cm} X X@{}}
+\toprule
+\normalfont\bfseries Component & \bfseries Task & \bfseries Interfaces & \bfseries Provides for reporting \\
+\midrule
+ESP32 at the RFID readers (R1--R4) & part tracking: which board was at which station when & Wi-Fi; today MQTT with JSON &
+   timestamps per board and station -- basis for lead time, WIP, output \\
+LEGO Spike Prime hub A & controls the pick-and-place robot (component placement) & Bluetooth (BLE), USB; \emph{no Wi-Fi};
+   programmable in (Micro)Python & robot state, cycle time per placement, faults \\
+LEGO Spike Prime hub B & controls the conveyor belt and the feeding of new boards from the magazine & same as hub A &
+   belt state (running, stopped, emergency stop), new boards fed in, magazine empty \\
+Raspberry Pi + Pi camera & AOI: checks whether the three parts are placed correctly & Wi-Fi/LAN, full Linux; today MQTT &
+   inspection result OK/NOK with reason, position deviation, optionally the image \\
+\bottomrule
+\end{tabularx}}
+
+\smallskip
+{\small The four device types are deliberately different -- just like in a real factory, where devices from
+different vendors and generations have to work together. Not every device can speak OPC UA itself; that is
+part of the question.}
+
+% =====================================================================
+\newpage
+\section{From the KPI to the data source}
+A concept does not start with the protocol but with the question of \emph{which KPI} someone needs to see,
+and when. This determines which data is needed and in which quality. Some candidates -- choose one or
+more target KPIs as your focus:
+
+\smallskip
+{\small
+\begin{tabularx}{\textwidth}{@{}>{\bfseries\raggedright}p{2.6cm} X >{\raggedright}p{2.6cm} >{\raggedright\arraybackslash}p{2.9cm}@{}}
+\toprule
+\normalfont\bfseries KPI & \bfseries Data needed & \bfseries Source & \bfseries Requirement \\
+\midrule
+Lead time            & time each board passes line entry and exit & ESP32 (R1, R4) & every read, accurate time \\
+Work in progress (WIP) & boards between entry and exit & ESP32 (R1, R4) & no read may be lost \\
+Output, cycle time   & boards per time at the exit; time between two boards & ESP32 (R4), hub B (feeding) & continuous, second by second \\
+NOK rate             & inspection result per board & Raspberry Pi & per board, with board ID \\
+Downtime, availability & state and faults of belt and robot, with start and end & hub A, hub B & state changes immediately \\
+OEE                  & availability $\times$ performance $\times$ quality -- all of the above combined & all & consistent time base \\
+\bottomrule
+\end{tabularx}}
+
+\smallskip
+{\small The demo stack already shows the first four KPIs today -- computed from the MQTT data (Grafana
+dashboard ``Ruhrplatine -- Linie''). \emph{Overall Equipment Effectiveness} (OEE) is widely used in mechanical
+engineering, but it needs data from \emph{all} components -- a good touchstone for a concept.}
+
+\section{What is OPC UA?}
+\textbf{OPC UA} stands for \emph{Open Platform Communications Unified Architecture}. Its predecessor,
+``OLE for Process Control'' (1996), was built on Microsoft's COM/DCOM and ran on Windows only.
+The \emph{Unified Architecture} (2008, standardised as \textbf{IEC 62541}) is platform-independent.
+It is published by the vendor-neutral \emph{OPC Foundation}. Four building blocks matter here:
+
+\begin{minipage}[t]{0.5\textwidth}
+\vspace{0pt}
+\small
+\textbf{1 \; Information model.} An OPC UA server offers an \emph{address space} made of
+\emph{nodes}: objects, variables, methods and types, connected by typed references.
+A client can \emph{browse} it and learns what a value is, which data type and which unit it has.
+
+\smallskip
+\textbf{2 \; Communication.} Traditionally \emph{client/server}: the client reads, writes, calls methods
+or subscribes to changes (subscriptions). In addition there is \emph{PubSub}: a publisher distributes data
+via a broker -- also via \textbf{MQTT}, encoded as JSON or binary (UADP).
+
+\smallskip
+\textbf{3 \; Security.} Built in: application instance certificates (X.509), signed and encrypted
+messages, user authentication.
+
+\smallskip
+\textbf{4 \; Companion specifications.} Industry groups agree on how devices are modelled.
+Relevant for us: \emph{AutoID Devices} (OPC 30010, RFID readers), \emph{Machine Vision} (OPC 40100,
+camera systems), \emph{Machinery} (OPC 40001, machine state and identification),
+\emph{Devices} (OPC 10000-100).
+\end{minipage}\hfill
+\begin{minipage}[t]{0.47\textwidth}
+\vspace{0pt}
+\centering
+\begin{tikzpicture}[font=\scriptsize,
+    obj/.style={draw=gruen,fill=gruen!8,rounded corners=1pt,inner sep=2pt,anchor=west},
+    var/.style={draw=blau,fill=blau2!60,inner sep=2pt,anchor=west},
+    typ/.style={font=\scriptsize\itshape,text=grau,anchor=west},
+    lnk/.style={draw=grau}]
+  \node[obj] (o)  at (0,0)      {Objects};
+  \node[obj] (f)  at (0.3,-0.55) {LEGOFactory};
+  \node[obj] (l)  at (0.6,-1.1) {Line3};
+  \node[obj] (r2) at (0.9,-1.65) {R2};
+  \node[typ] at (r2.east) {: RfidReaderDeviceType};
+  \node[var] (sd) at (1.2,-2.2) {LastScanData};
+  \node[typ] at (sd.east) {= 04A3F2B1};
+  \node[obj] (ro) at (0.9,-2.75) {Robot};
+  \node[typ] at (ro.east) {(hub A)};
+  \node[var] (zs) at (1.2,-3.3) {State};
+  \node[typ] at (zs.east) {= Executing};
+  \node[obj] (a)  at (0.9,-3.85) {AOI};
+  \node[typ] at (a.east) {: VisionSystemType};
+  \node[obj] (b)  at (0.9,-4.4) {Belt};
+  \node[typ] at (b.east) {(hub B)};
+  \node[var,draw=hsbo,fill=rot2] (m) at (1.2,-4.95) {EmergencyStop()};
+  \node[typ] at (m.east) {method};
+  \node[obj] (k)  at (0.6,-5.5) {KPI};
+  \node[var] (dz) at (0.9,-6.05) {LeadTime};
+  \node[typ] at (dz.east) {= 41.2 s};
+  \foreach \p/\c in {o/f,f/l,l/r2,r2/sd,l/ro,ro/zs,l/a,l/b,b/m,f/k,k/dz}
+    \draw[lnk] ($(\p.south west)+(0.12,0)$) |- (\c.west);
+\end{tikzpicture}\\[0.3ex]
+{\scriptsize\color{grau}Sketch: the LEGO factory as an address space. Objects {\color{gruen}green}, variables
+{\color{blau}blue}, types from companion specifications in italics.}
+\end{minipage}
+
+\subsection{What matters for real-time KPIs}
+{\small
+\begin{itemize}
+  \item \textbf{Values or events?} A variable such as \texttt{LastScanData} only shows the \emph{latest}
+        value -- if the reader sees two boards in quick succession, one may be lost. Lead time and WIP,
+        however, depend on \emph{every} read. For this, OPC UA offers \emph{events} (e.\,g.\ the scan events
+        of the AutoID specification) and queues for monitored values (\emph{queue size}).
+  \item \textbf{Which time?} Every value carries a \emph{SourceTimestamp} (time at the device) and a
+        \emph{ServerTimestamp}. For the lead time, the time of the read must count, not the time of arrival --
+        and the clocks of the ESP32s, hubs and Pi have to be synchronised.
+  \item \textbf{How fast?} Subscriptions have a \emph{sampling} and a \emph{publishing interval}.
+        Which intervals does each KPI need -- and what does that cost in network and computing load?
+  \item \textbf{Where is it computed?} KPIs can be computed in the control room, or already on a server at
+        the line, which then offers them as variables itself (sketch: node \texttt{KPI}).
+\end{itemize}}
+
+% =====================================================================
+\newpage
+\section{Where could OPC UA come in?}
+\begin{center}
+\begin{tikzpicture}[font=\footnotesize,
+    box/.style={draw,rounded corners=2pt,align=center,minimum height=8mm,inner sep=3pt,minimum width=2.9cm},
+    frage/.style={circle,fill=gruen,text=white,font=\footnotesize\bfseries,inner sep=1pt,minimum size=4.5mm},
+    pfeil/.style={-{Latex},thick}]
+  \node[box] (geraet) at (0,0) {ESP32, Spike hubs,\\Raspberry Pi};
+  \node[box] (gw) at (5,0) {Gateway\\at the line};
+  \node[box] (zen) at (10,0) {Control room, dashboard,\\KPI computation};
+  \draw[pfeil] (geraet) -- (gw);
+  \draw[pfeil] (gw) -- (zen);
+  \node[frage] (f1) at (0,0.95) {1};  \node[anchor=west] at (f1.east) {OPC UA server directly on the device?};
+  \node[frage] (f2) at (5,-0.95) {2}; \node[anchor=west] at (f2.east) {or a gateway that translates?};
+  \node[frage] (f3) at (6.6,0.95) {3}; \node[anchor=west] at (f3.east) {Client/server or PubSub over MQTT?};
+\end{tikzpicture}
+\end{center}
+
+The answer is different for each component -- some pointers for your research:
+
+\smallskip
+{\small
+\begin{tabularx}{\textwidth}{@{}>{\bfseries}p{2.6cm} X@{}}
+\toprule
+ESP32            & A dedicated OPC UA server is possible (e.\,g.\ with \texttt{open62541}), but memory and computing time
+                   are scarce; there are reduced profiles (\emph{Nano/Micro Embedded Device}). Alternatively, the ESP32
+                   stays with MQTT and a gateway translates -- or it sends OPC UA PubSub over MQTT. \\
+Spike Prime hubs & No Wi-Fi, only Bluetooth or USB: an OPC UA server on the hub is practically ruled out.
+                   A \emph{gateway} is needed (e.\,g.\ a PC or Pi via Bluetooth) that polls the states and forwards
+                   commands such as start or emergency stop. Typical for older machines in real factories. \\
+Raspberry Pi     & Full Linux: a dedicated OPC UA server is easy, e.\,g.\ with Python \texttt{asyncua}.
+                   The companion specification \emph{Machine Vision} describes how a camera system presents itself. \\
+Control room     & An OPC UA client subscribing to the servers at the line -- or an aggregating server that combines
+                   all devices into \emph{one} address space for the factory. \\
+\bottomrule
+\end{tabularx}}
+
+\section{For comparison: our approach and the alternatives}
+{\small
+\begin{tabularx}{\textwidth}{@{}>{\bfseries}l X X X@{}}
+\toprule
+ & \textbf{JSON over MQTT (today)} & \textbf{OPC UA} & \textbf{Sparkplug B} \\
+\midrule
+Meaning        & in docs and people's heads      & in the information model, typed & metrics with data type \\
+Discovery      & subscribe to topics (\texttt{\#}) & browse the address space & birth messages \\
+Online?        & last will                       & sessions, device status & birth/death built in \\
+Security       & TLS + broker permissions        & certificates, signing, encryption & TLS + broker permissions \\
+Effort on device & very low                      & higher (stack, certificates) & low to medium \\
+\bottomrule
+\end{tabularx}}
+
+{\footnotesize\color{grau}\emph{Sparkplug B} (Eclipse Foundation) defines a fixed topic scheme and a binary
+message format for MQTT -- a middle ground between ``free-form JSON'' and OPC UA.}
+
+\section{The task}
+\begin{aufgabe}{Core: concept}
+\begin{itemize}
+  \item \textbf{Define target KPIs:} select one or more KPIs and justify your choice. Which data do they
+        need -- from which component, how often, with what timing accuracy?
+  \item \textbf{Information model:} sketch the LEGO factory as an OPC UA model. Which companion
+        specifications fit? How can our current JSON fields (\texttt{uuid}, \texttt{station\_id},
+        \texttt{io}, \texttt{gruende}, \dots) and the states of the Spike hubs be mapped onto it? What is missing?
+  \item \textbf{Architecture per component:} server on the device, gateway or PubSub -- with effort, benefits, risks.
+  \item \textbf{The path to the KPI:} how does an RFID read make its way into the KPI on the dashboard? Where is
+        time lost, where could data be lost?
+  \item \textbf{Assessment:} when is OPC UA worth it, and when is MQTT with a good topic scheme (or Sparkplug B) enough?
+\end{itemize}
+\end{aufgabe}
+
+\begin{aufgabe}{Possible extension: prototype}
+\begin{itemize}
+  \item An OPC UA server acting as a \textbf{gateway}, fed by the generator of the demo stack (or the real line):
+        it subscribes to the MQTT topics and maps them onto your own information model -- including one KPI.
+  \item Connect with a generic client (e.\,g.\ UaExpert), browse, subscribe to changes.
+\end{itemize}
+\end{aufgabe}
+
+\begin{minipage}[t]{0.48\textwidth}
+\vspace{0pt}
+\section{Expected result}
+\begin{itemize}
+  \item \textbf{Target KPIs} and the data requirements derived from them
+  \item \textbf{Model sketch} of the LEGO factory and the mapping of our data onto it
+  \item \textbf{Architecture} per component, with effort, benefits and risks
+  \item \textbf{Recommendation} -- with reasons
+  \item for the prototype: code in a Git repository, reproducible
+\end{itemize}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\textwidth}
+\vspace{0pt}
+\section{How a server starts}
+\begin{lstlisting}[language=Python,basicstyle=\ttfamily\scriptsize]
+from asyncua import Server   # pip install asyncua
+
+server = Server()
+await server.init()
+server.set_endpoint("opc.tcp://0.0.0.0:4840/line3")
+ns = await server.register_namespace(
+         "urn:lego-factory:line3")
+r2 = await server.nodes.objects.add_object(ns, "R2")
+scan = await r2.add_variable(ns, "LastScanData", "")
+async with server:
+    await scan.write_value("04A3F2B1")  # from MQTT
+\end{lstlisting}
+\end{minipage}
+
+\section{Starting points and literature}
+{\small
+\begin{itemize}
+  \item OPC Foundation: specifications online, \url{https://reference.opcfoundation.org} --
+        start with \emph{Part 1: Overview and Concepts}, then \emph{AutoID}, \emph{Machine Vision}, \emph{Machinery}
+  \item W.~Mahnke, S.-H.~Leitner, M.~Damm: \emph{OPC Unified Architecture}. Springer, 2009
+  \item Tools: Python \texttt{asyncua} (\url{https://github.com/FreeOpcUa/opcua-asyncio}),
+        \texttt{open62541} (C, also for microcontrollers), UaExpert as a client (Unified Automation)
+  \item Eclipse Foundation: \emph{Sparkplug Specification}, version 3.0
+  \item On OEE: e.\,g.\ ISO 22400-2 (KPIs for manufacturing operations management) or the German
+        VDMA specification 66412-1
+  \item Demo stack and our topic scheme: \url{https://github.com/cbockermann/akis-realtime-analytics} --
+        message format in the header of \texttt{docker/linie/generator.py}
+\end{itemize}}
+
+{\footnotesize\color{grau}Note: the demo stack and its documentation use German names (e.\,g.\ topics,
+JSON fields such as \texttt{gruende} = reasons, \texttt{linie} = line).}
+
+\end{document}

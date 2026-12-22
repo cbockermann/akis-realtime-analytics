@@ -1,6 +1,17 @@
-%% Gemeinsame Präambel der Handouts zu den Hausarbeiten (je 2 Seiten A4)
+%% Gemeinsame Präambel der Handouts zu den Hausarbeiten
+%% Englische Fassung: vor \input{handout-praeambel} \newcommand{\handoutenglisch}{} setzen
 %%
-\usepackage[ngerman]{babel}
+\ifdefined\handoutenglisch
+  \usepackage[english]{babel}
+  \newcommand{\kopftext}{AKIS \textperiodcentered{} Real-Time Data and Visualization \textperiodcentered{} Term Paper WS 2026/27}
+  \newcommand{\seitetext}{Page \thepage{} of \pageref*{LastPage}}
+  \newcommand{\thematext}[1]{Topic #1 for the term paper}
+\else
+  \usepackage[ngerman]{babel}
+  \newcommand{\kopftext}{AKIS \textperiodcentered{} Echtzeitdaten und Visualisierung \textperiodcentered{} Hausarbeit WS 2026/27}
+  \newcommand{\seitetext}{Seite \thepage{} von \pageref*{LastPage}}
+  \newcommand{\thematext}[1]{Thema #1 für die Hausarbeit}
+\fi
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage[scaled=0.92]{helvet}
@@ -19,6 +30,7 @@
 \usepackage[hidelinks]{hyperref}
 \usepackage{scrlayer-scrpage}
 \usepackage{lastpage}
+\usepackage{needspace}
 
 \graphicspath{{../graphics/}}
 
@@ -42,14 +54,14 @@
 \clearpairofpagestyles
 \setkomafont{pagehead}{\footnotesize\color{grau}}
 \setkomafont{pagefoot}{\footnotesize\color{grau}}
-\ihead{AKIS \textperiodcentered{} Echtzeitdaten und Visualisierung \textperiodcentered{} Hausarbeit WS 2026/27}
+\ihead{\kopftext}
 \ohead{\handoutkurz}
 \ifoot{Christian Bockermann \textperiodcentered{} Hochschule Bochum}
-\ofoot{Seite \thepage{} von \pageref*{LastPage}}
+\ofoot{\seitetext}
 
 % Überschriften
 \makeatletter
-\renewcommand{\section}[1]{\par\vspace{1.4ex}%
+\renewcommand{\section}[1]{\par\needspace{6\baselineskip}\vspace{1.4ex}%
   {\color{hsbo}\large\bfseries #1}\par\nobreak\vspace{0.3ex}}
 \renewcommand{\subsection}[1]{\par\vspace{0.8ex}{\bfseries #1}\par\nobreak}
 \makeatother
@@ -59,7 +71,7 @@
   \begin{tikzpicture}
     \node[fill=hsbo,text=white,font=\Huge\bfseries,minimum size=1.5cm,inner sep=0] (b) {#1};
     \node[right=4mm of b.north east,anchor=north west,text width=13.6cm,align=left] {%
-      {\color{grau}\small Thema #1 für die Hausarbeit}\\[0.3ex]
+      {\color{grau}\small \thematext{#1}}\\[0.3ex]
       {\LARGE\bfseries #2}\\[0.6ex]
       {\large #3}};
   \end{tikzpicture}\par\vspace{1ex}}
