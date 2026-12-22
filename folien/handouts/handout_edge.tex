@@ -1,0 +1,462 @@
+%% Handout zu Thema A: Bild oder Ergebnis? (Edge Computing)
+%% Überblicksvortrag + eigene Messungen im Demo-Stack, mit Einstieg in Docker
+\documentclass[10pt]{scrartcl}
+\newcommand{\handoutkurz}{Thema A: Edge Computing}
+\input{handout-praeambel}
+
+\newcommand{\repo}{\url{https://github.com/cbockermann/akis-realtime-analytics}}
+
+\begin{document}
+
+\handouttitel{A}{Bild oder Ergebnis?}{Edge Computing in der Fertigung -- Überblick und eigene Messungen}
+
+\section{Worum es geht}
+\begin{minipage}[t]{0.6\textwidth}
+\vspace{0pt}
+Am Ende von Linie 3 fotografiert eine Kamera (Raspberry Pi) jede Palette und prüft, ob die drei Steine
+richtig sitzen -- die \emph{automatische optische Inspektion} (AOI). Ein Bild in voller Auflösung hat
+als PNG rund \textbf{6,5\,MB}, das Prüfergebnis dagegen nur rund \textbf{200\,Byte}.
+
+Damit stellt sich eine der Grundfragen industrieller Datenarchitekturen: \emph{Wo} wird
+ausgewertet -- direkt an der Maschine (\glqq am Rand\grqq, engl.\ \emph{edge}) oder zentral --
+und was muss dafür übers Netz?
+\end{minipage}\hfill
+\begin{minipage}[t]{0.37\textwidth}
+\vspace{0pt}
+\centering
+\includegraphics[width=0.48\linewidth]{aoi_io-foto.jpg}\hfill
+\includegraphics[width=0.48\linewidth]{aoi_nio-foto.jpg}\\[0.3ex]
+{\scriptsize\color{grau}Pi-Kamera an der LEGO-Linie: in Ordnung (IO, links), nicht in Ordnung
+(NIO, rechts) -- der gelbe Stein fehlt}
+\end{minipage}
+
+\begin{center}
+\begin{tikzpicture}[font=\footnotesize,
+    box/.style={draw,rounded corners=2pt,align=center,minimum height=6mm,inner sep=3pt},
+    pfeil/.style={-{Latex},thick}]
+  \node[box] (k1) at (0,1.5) {Kamera};
+  \node[box,fill=rot2,draw=hsbo] (z1) at (7.4,1.5) {Zentrale wertet aus};
+  \draw[pfeil,hsbo] (k1) -- node[above] {\textbf{ganzes Bild}, ca.\ 6,5\,MB pro Platine} (z1);
+  \node[anchor=west,font=\small\bfseries] at (9.4,1.5) {zentral};
+
+  \node[box] (k2) at (0,0.5) {Kamera};
+  \node[box,fill=blau2,draw=blau] (e2) at (2.4,0.5) {Edge (Pi)};
+  \node[box] (z2) at (7.4,0.5) {Zentrale};
+  \draw[pfeil] (k2) -- (e2);
+  \draw[pfeil,blau] (e2) -- node[above] {nur das Ergebnis, ca.\ 200\,B} (z2);
+  \node[anchor=west,font=\small\bfseries] at (9.4,0.5) {edge};
+
+  \node[box] (k3) at (0,-0.5) {Kamera};
+  \node[box,fill=blau2,draw=blau] (e3) at (2.4,-0.5) {Edge (Pi)};
+  \node[box] (z3) at (7.4,-0.5) {Zentrale};
+  \node[box] (s3) at (5.2,-1.35) {Bildablage (S3)};
+  \draw[pfeil] (k3) -- (e3);
+  \draw[pfeil,blau] (e3) -- node[above] {Ergebnis + Verweis aufs Bild} (z3);
+  \draw[pfeil,hsbo] (e3) |- node[left,pos=0.3,align=right] {nur NIO-Bilder\\+ Stichprobe} (s3);
+  \node[anchor=west,font=\small\bfseries] at (9.4,-0.5) {hybrid};
+\end{tikzpicture}
+\end{center}
+
+\begin{leitfrage}
+\textbf{Leitfrage:} Welche der drei Varianten passt zu welcher Fabrik -- und ab wann lohnt sich Edge?
+Die Antwort stützt sich auf zwei Säulen: \textbf{was die Fachliteratur und die Praxis dazu sagen}
+(Überblick) und \textbf{was Sie selbst gemessen haben} (Demo-Stack).
+\end{leitfrage}
+
+\section{Was am Ende steht}
+\begin{tabularx}{\textwidth}{@{}>{\bfseries}l X@{}}
+Überblicksvortrag & Edge Computing in der Fertigung: Begriffe, Gründe, Architekturen, Grenzen -- verständlich
+                    für das ganze Seminar, am Beispiel der AOI \\[0.3ex]
+Eigene Messungen  & die drei Varianten im Demo-Stack betrieben und vermessen: Datenmengen, Rechenlast \\[0.3ex]
+Empfehlung        & hochgerechnet auf die Ruhrplatine AG (40 Linien, 6 Werke) und begründet --
+                    mit den Grenzen Ihrer Messung \\
+\end{tabularx}
+
+\smallskip
+Programmierkenntnisse sind \textbf{nicht} nötig. Der Demo-Stack läuft in \emph{Docker} -- wie das geht,
+erklärt Teil~2 dieses Handouts Schritt für Schritt. Gemessen wird mit fertigen Werkzeugen (Leitstand,
+Grafana, \texttt{docker stats}).
+
+\section{Vorschlag für den Ablauf}
+\begin{center}
+\begin{tikzpicture}[font=\footnotesize,
+    schritt/.style={draw=hsbo,fill=rot2!40,rounded corners=2pt,text width=3.4cm,align=left,inner sep=4pt,
+                    minimum height=1.7cm,anchor=north west},
+    nr/.style={circle,fill=hsbo,text=white,font=\footnotesize\bfseries,inner sep=1pt,minimum size=4.5mm}]
+  \foreach \i/\t/\d in {
+      1/Einlesen/{Teil 1 und die Literatur; eigene Gliederung für den Vortrag},
+      2/Stack starten/{Teil 2: Docker installieren, Stack starten, sich im Leitstand und in Grafana umsehen},
+      3/Messen/{Teil 3: Messplan aufstellen, die drei Varianten betreiben, Messprotokoll führen},
+      4/Bewerten/{hochrechnen, Empfehlung formulieren, Vortrag und Ausarbeitung erstellen}} {
+    \node[schritt] (s\i) at ({(\i-1)*4.1},0) {\textbf{\t}\\[0.3ex]\d};
+    \node[nr] at (s\i.north west) {\i};
+  }
+  \foreach \i/\j in {1/2,2/3,3/4} \draw[-{Latex},thick,hsbo] (s\i.east) -- (s\j.west);
+\end{tikzpicture}
+\end{center}
+{\small Schritt 1 und 2 laufen gut parallel: Der erste Start des Stacks lädt einige Gigabyte herunter --
+währenddessen lässt sich lesen. Planen Sie für Schritt 3 mehrere Sitzungen ein; Messungen brauchen Zeit.}
+
+% =====================================================================
+\newpage
+\section{Teil 1 \textperiodcentered{} Hintergrund: Edge Computing}
+\emph{Edge Computing} verlagert Rechenleistung dorthin, wo die Daten entstehen -- an den \glqq Rand\grqq{}
+des Netzes, also auf die Maschine, die Kamera oder einen Industrie-PC an der Linie. Das Gegenstück ist die
+\emph{zentrale} Auswertung im Rechenzentrum des Werks oder in der Cloud. Dazwischen liegen oft weitere
+Ebenen (in der Literatur auch \emph{Fog Computing} genannt); man spricht dann vom
+\emph{Edge-Cloud-Kontinuum}.
+
+\subsection{Die Abwägung}
+\begin{tabularx}{\textwidth}{@{}>{\bfseries}l X X@{}}
+\toprule
+ & \textbf{spricht für Edge} & \textbf{spricht für zentral} \\
+\midrule
+Netz      & nur Ergebnisse übertragen, Bandbreite sparen & Netz ist ohnehin vorhanden und schnell genug \\
+Latenz    & Entscheidung direkt an der Linie (z.\,B.\ ausschleusen) & Zeit bis zum Ergebnis ist unkritisch \\
+Ausfall   & Linie prüft weiter, auch wenn das Netz weg ist & ein Ort, an dem alles läuft und überwacht wird \\
+Rechnen   & Last verteilt sich auf viele kleine Geräte & große Modelle, GPUs, beliebig skalierbar \\
+Betrieb   & -- viele Geräte pflegen, Software und Modelle verteilen & ein Modell, ein Update, eine Version \\
+Daten     & -- Rohbilder sind weg, wenn nur das Ergebnis bleibt & alle Rohdaten für Training und Nachweis \\
+\bottomrule
+\end{tabularx}
+
+\smallskip
+Die \textbf{Hybrid-Variante} versucht, beides zu verbinden: Ausgewertet wird am Rand, die Bilder der
+fehlerhaften Platinen (NIO) und eine kleine Stichprobe der guten (IO) landen trotzdem in einer
+Bildablage. Die Nachricht enthält dann nur einen \emph{Verweis} auf das Bild (\texttt{s3://aoi/...}) --
+in der Literatur heißt das \textbf{Claim-Check-Muster}: Große Nutzlast wird abgelegt, verschickt wird
+nur der \glqq Gepäckschein\grqq.
+
+\subsection{Fragen für den Überblicksvortrag}
+Die folgenden Fragen sind ein Gerüst -- nicht jede muss gleich tief behandelt werden. Wählen Sie
+Schwerpunkte, die zur AOI passen.
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=1.6em]
+  \item \textbf{Begriffe:} Was genau ist \glqq die Edge\grqq? Wie unterscheiden sich Edge, Fog und Cloud?
+        Was meinen Automatisierer mit \emph{Industrial Edge}, was Mobilfunker mit \emph{Multi-access Edge
+        Computing} (ETSI MEC)?
+  \item \textbf{Gründe:} Bandbreite, Latenz, Ausfallsicherheit, Datenschutz und Datenhoheit -- welche
+        Gründe sind in der Fertigung ausschlaggebend? Gibt es Zahlen aus der Praxis?
+  \item \textbf{Architekturen:} Wie ordnen Referenzarchitekturen die Ebenen an (z.\,B.\ die OpenFog-Architektur,
+        heute IEEE~1934, oder die des Industrial Internet Consortium)? Wo sitzt dort die Auswertung?
+  \item \textbf{Edge AI:} Wie bringt man ein KI-Modell auf ein kleines Gerät (Quantisierung, Pruning,
+        \glqq TinyML\grqq)? Was kostet das an Genauigkeit?
+  \item \textbf{Betrieb:} Wie werden hunderte Geräte aktualisiert, überwacht und abgesichert? Was passiert,
+        wenn das Netz ausfällt (\emph{Store \& Forward})?
+  \item \textbf{Praxis:} Welche Plattformen gibt es (z.\,B.\ Siemens Industrial Edge, AWS IoT Greengrass,
+        Azure IoT Edge, Kubernetes-Varianten wie K3s)? -- als Überblick, kein Produkttest.
+\end{enumerate}
+
+\subsection{Zum Einlesen}
+{\small
+\begin{itemize}
+  \item W.~Shi, J.~Cao, Q.~Zhang, Y.~Li, L.~Xu: \emph{Edge Computing: Vision and Challenges}.
+        IEEE Internet of Things Journal 3(5), 2016. -- \emph{der} Überblicksartikel, guter Einstieg
+  \item M.~Satyanarayanan: \emph{The Emergence of Edge Computing}. IEEE Computer 50(1), 2017. -- kurz und gut lesbar
+  \item IEEE 1934-2018: \emph{Adoption of OpenFog Reference Architecture for Fog Computing}
+  \item G.~Hohpe, B.~Woolf: \emph{Enterprise Integration Patterns}. Addison-Wesley, 2003 --
+        \glqq Claim Check\grqq, online: \url{https://www.enterpriseintegrationpatterns.com}
+  \item Für die Praxis: Fachzeitschriften und Whitepaper von Herstellern (kritisch lesen: Wer schreibt, verkauft oft auch).
+\end{itemize}}
+
+\begin{info}{Ein erster Überschlag -- den Sie später mit eigenen Zahlen ersetzen}
+Takt 8\,s, ein Bild pro Platine mit 6,5\,MB:\quad
+$6{,}5\,\text{MB} / 8\,\text{s} \approx 0{,}8\,\text{MB/s} \approx 6{,}5\,\text{Mbit/s}$ pro Linie,
+rund \textbf{70\,GB pro Tag}. Für 40 Linien in 6 Werken sind das etwa 260\,Mbit/s im Dauerbetrieb
+und knapp 3\,TB am Tag. Mit Edge: 200\,B alle 8\,s, also 25\,Byte/s pro Linie.\\[0.5ex]
+\emph{Was fehlt in dieser Rechnung?} Zum Beispiel: Das Bild wird für den Versand in Text umgewandelt
+(Base64) und wächst dabei um ein Drittel; JPEG statt PNG verkleinert es deutlich; bei Hybrid hängt
+alles an der NIO-Quote. Genau das messen Sie in Teil~3.
+\end{info}
+
+% =====================================================================
+\newpage
+\section{Teil 2 \textperiodcentered{} Einstieg in Docker}
+
+\subsection{Wozu Docker?}
+Der Demo-Stack besteht aus rund einem Dutzend Programmen: ein MQTT-Broker, eine Zeitreihen-Datenbank,
+Grafana, eine Bildablage, der Generator, der die Linien simuliert, und mehr. Jedes davon einzeln zu
+installieren und einzurichten wäre mühsam und auf jedem Rechner anders. Docker packt jedes Programm
+mit allem, was es braucht, in einen \textbf{Container} -- und startet alle zusammen mit einem Befehl.
+
+\begin{minipage}[t]{0.5\textwidth}
+\vspace{0pt}
+\small\raggedright
+\textbf{Eine Analogie aus der Fertigung}
+\begin{itemize}
+  \item Ein \textbf{Image} ist wie eine \emph{Gussform}: eine unveränderliche Vorlage, z.\,B.\
+        \glqq Grafana, Version 11.3\grqq. Images werden aus dem Internet geladen (\emph{Docker Hub}).
+  \item Ein \textbf{Container} ist das \emph{gegossene Teil}: eine laufende Instanz eines Images. Aus einer
+        Form lassen sich viele Teile gießen; wirft man eins weg, bleibt die Form.
+  \item \textbf{Docker Compose} ist der \emph{Montageplan}: Die Datei \texttt{compose.yaml} listet alle
+        Container, wie sie verbunden sind und welche Anschlüsse (\emph{Ports}) sie nach außen haben.
+  \item Ein \textbf{Volume} ist das \emph{Lager}: Hier liegen Daten, die einen Neustart überleben sollen
+        (Datenbank, Bilder).
+\end{itemize}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.47\textwidth}
+\vspace{0pt}
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[font=\scriptsize,
+    c/.style={draw=blau,fill=blau2,rounded corners=1.5pt,minimum width=1.75cm,minimum height=6mm,align=center,inner sep=1pt},
+    v/.style={draw=grau,fill=grau2,shape=cylinder,shape border rotate=90,aspect=0.25,minimum width=9mm,minimum height=6mm,inner sep=1pt}]
+  \node[c] (gen) at (0,0)      {generator\\{\tiny Linien + Kameras}};
+  \node[c] (mq)  at (2.1,0)    {mosquitto\\{\tiny MQTT-Broker}};
+  \node[c] (aoi) at (4.2,0)    {aoi\\{\tiny Auswertung}};
+  \node[c] (tel) at (2.1,-1.1) {telegraf};
+  \node[c] (inf) at (2.1,-2.2) {influxdb};
+  \node[c] (gra) at (4.2,-2.2) {grafana};
+  \node[c] (s3)  at (0,-1.1)   {s3\\{\tiny Bildablage}};
+  \node[c] (web) at (4.2,-1.1) {web\\{\tiny Leitstand}};
+  \draw[-{Latex}] (gen) -- (mq);  \draw[{Latex}-{Latex}] (mq) -- (aoi);
+  \draw[-{Latex}] (mq) -- (tel);  \draw[-{Latex}] (tel) -- (inf);
+  \draw[-{Latex}] (inf) -- (gra); \draw[-{Latex}] (gen) -- (s3);
+  \draw[{Latex}-{Latex}] (mq) -- (web);
+  \node[v] at (0,-2.2) {};  \node[font=\tiny,grau] at (0,-2.75) {Volumes};
+  \begin{scope}[on background layer]
+    \node[draw=grau,dashed,rounded corners=3pt,fit=(gen)(aoi)(inf)(gra),inner sep=5mm,
+          label={[font=\scriptsize\bfseries,grau]north west:Docker auf Ihrem Rechner}] (dk) {};
+  \end{scope}
+  \node[draw,rounded corners=2pt,font=\scriptsize,align=center] (br) at (6.3,-1.1) {Browser\\{\tiny localhost:8081}};
+  \draw[-{Latex},thick,hsbo] (br) -- (web);
+\end{tikzpicture}}\\[0.3ex]
+{\scriptsize\color{grau}Ausschnitt aus dem Demo-Stack: jeder Kasten ein Container. Kafka und weitere
+Dienste sind der Übersicht halber weggelassen.}
+\end{minipage}
+
+\subsection{Schritt 1: Docker Desktop installieren}
+\begin{itemize}
+  \item \textbf{Docker Desktop} herunterladen und installieren: \url{https://www.docker.com/products/docker-desktop}
+        (Windows, macOS, Linux; für Studium und Lehre kostenlos).
+  \item \textbf{Windows:} Der Installer richtet das \emph{Windows-Subsystem für Linux} (WSL~2) ein -- danach
+        ist ein Neustart nötig.
+  \item Der Rechner sollte \textbf{mindestens 8\,GB Arbeitsspeicher} und \textbf{10\,GB freien Speicherplatz} haben.
+  \item Docker Desktop starten. Solange das Wal-Symbol in der Menü- bzw.\ Taskleiste zu sehen ist, läuft Docker.
+\end{itemize}
+Zum Ausprobieren ein \emph{Terminal} öffnen (macOS: Programm \glqq Terminal\grqq; Windows: \glqq PowerShell\grqq)
+und eingeben:
+\begin{shell}
+docker run hello-world
+\end{shell}
+Docker lädt ein winziges Image, startet daraus einen Container, der einen Gruß ausgibt und sich beendet.
+Erscheint \glqq Hello from Docker!\grqq, ist alles bereit.
+
+\subsection{Schritt 2: Das Repository holen}
+Alles liegt öffentlich auf GitHub: \repo. Am einfachsten über den grünen Knopf \textbf{Code $\rightarrow$
+Download ZIP} und das Archiv entpacken -- oder, wer \texttt{git} kennt:
+\begin{shell}
+git clone https://github.com/cbockermann/akis-realtime-analytics.git
+\end{shell}
+Wichtig ist nur der Ordner \texttt{docker} darin. Im Terminal dorthin wechseln, z.\,B.:
+\begin{shell}
+cd Downloads/akis-realtime-analytics/docker
+\end{shell}
+
+\subsection{Schritt 3: Zugangsdaten anlegen}
+Die Dienste brauchen Passwörter. Eine Vorlage liegt bei; sie wird unter dem Namen \texttt{.env} kopiert:
+\begin{shell}
+cp .env.example .env          # macOS / Linux
+copy .env.example .env        # Windows (PowerShell)
+\end{shell}
+Für den Betrieb auf dem eigenen Rechner können die Werte so bleiben. (Dateien, die mit einem Punkt
+beginnen, sind im Explorer bzw.\ Finder oft versteckt -- das ist normal.)
+
+\subsection{Schritt 4: Den Stack starten}
+\begin{shell}
+docker compose --profile demo up -d --build
+\end{shell}
+\begin{tabularx}{\textwidth}{@{}>{\ttfamily}l X@{}}
+docker compose   & arbeite mit dem Montageplan \texttt{compose.yaml} im aktuellen Ordner \\
+-{}-profile demo   & starte zusätzlich den Generator, der die Linien simuliert \\
+up               & alle Container erzeugen und starten \\
+-d               & im Hintergrund (\emph{detached}) -- das Terminal ist danach wieder frei \\
+-{}-build          & das Image für die Python-Programme der Linie aus dem Ordner \texttt{linie/} bauen \\
+\end{tabularx}
+
+\smallskip
+Der erste Start dauert einige Minuten: Docker lädt die Images herunter (mehrere Gigabyte). Danach geht
+es in Sekunden. Ob alles läuft, zeigt:
+\begin{shell}
+docker compose ps
+\end{shell}
+Alle Container sollten den Status \emph{Up} bzw.\ \emph{running} haben. Dann im Browser öffnen:
+
+\smallskip
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\url{http://localhost:8081/}           & Webseite der Ruhrplatine AG -- Einstieg in alles \\
+\url{http://localhost:8081/leitstand/} & Leitstand: die simulierten Linien in Bochum, live \\
+\url{http://localhost:8081/grafana/}   & Grafana: Dashboard \glqq Ruhrplatine -- Linie\grqq{} \\
+\url{http://localhost:8081/storage}    & Bildablage (Anmeldung mit \texttt{S3\_USER}/\texttt{S3\_PASSWORD} aus \texttt{.env}) \\
+\end{tabularx}
+
+\subsection{Die wichtigsten Befehle}
+Alle Befehle im Ordner \texttt{docker} ausführen.
+
+\smallskip
+{\small
+\begin{tabularx}{\textwidth}{@{}>{\ttfamily\footnotesize}l X@{}}
+\toprule
+\normalfont\bfseries Befehl & \bfseries Wirkung \\
+\midrule
+docker compose ps                         & Welche Container laufen? \\
+docker compose logs -f generator          & Ausgaben des Generators verfolgen (Beenden mit Strg+C) \\
+docker compose -{}-profile demo restart generator & Generator neu starten, z.\,B.\ nach Änderung der Konfiguration \\
+docker compose stop s3                    & einen Dienst anhalten -- \glqq Ausfall\grqq{} simulieren \\
+docker compose start s3                   & \dots{} und wieder starten \\
+docker stats                              & Rechenlast (CPU) und Speicher je Container, live (Strg+C) \\
+docker compose -{}-profile demo down        & alles stoppen; die Daten in den Volumes bleiben \\
+docker compose -{}-profile demo down -v     & alles stoppen \emph{und alle Daten löschen} -- Neuanfang \\
+\bottomrule
+\end{tabularx}}
+
+\begin{hinweis}{Typische Stolpersteine}
+\begin{itemize}
+  \item \emph{\glqq Cannot connect to the Docker daemon\grqq}: Docker Desktop ist nicht gestartet.
+  \item \emph{\glqq no configuration file provided\grqq}: Das Terminal steht nicht im Ordner \texttt{docker}
+        (\texttt{cd} wie in Schritt 2).
+  \item \emph{\glqq port is already allocated\grqq}: Ein anderes Programm nutzt den Port. In \texttt{.env}
+        z.\,B.\ \texttt{WEB\_PORT=8082} setzen und die Adressen entsprechend anpassen.
+  \item Ein Container startet immer wieder neu: \texttt{docker compose logs <name>} zeigt, warum.
+  \item Der Rechner wird langsam: In Docker Desktop unter \emph{Settings $\rightarrow$ Resources} mehr
+        Speicher zuweisen -- oder nicht benötigte Programme schließen.
+\end{itemize}
+\end{hinweis}
+
+% =====================================================================
+\section{Teil 3 \textperiodcentered{} Messen}
+
+\subsection{Was im Stack simuliert wird}
+Der Generator simuliert in Bochum die \textbf{Linien 1, 2 und 4} (Linie 3 ist die echte LEGO-Linie und fehlt
+deshalb). Jede Linie hat eine AOI-Kamera. Für Ihre Messungen heißt das:
+
+\smallskip
+\begin{tabularx}{\textwidth}{@{}l X X@{}}
+\toprule
+\bfseries Variante & \bfseries Wer wertet das Bild aus? & \bfseries Was geht wohin? \\
+\midrule
+zentral & Container \texttt{aoi} (\glqq die Zentrale\grqq) & ganzes Bild über MQTT (Topic \texttt{.../aoi/bild}) \\
+edge    & Container \texttt{generator} (spielt den Pi) & nur Ergebnis über MQTT (\texttt{.../aoi/ergebnis}) \\
+hybrid  & Container \texttt{generator} (spielt den Pi) & Ergebnis über MQTT, NIO-Bilder und Stichprobe in den Container \texttt{s3} \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Varianten einstellen}
+\textbf{Schnell, zum Ausprobieren:} Im Leitstand hat jede Linie einen Knopf für den AOI-Modus.
+
+\textbf{Für Messreihen:} Die Einstellungen stehen in der Datei \texttt{docker/generator/fabrik.yaml}
+(mit einem beliebigen Texteditor öffnen). Dort lassen sich für jede Linie einzeln setzen:
+\begin{lstlisting}
+  bochum:
+    linien:
+      linie1: {aoi_modus: zentral, aoi_format: png}
+      linie2: {aoi_modus: edge}
+      linie4: {aoi_modus: hybrid, aoi_format: jpeg, aoi_aufloesung: 1.0}
+\end{lstlisting}
+Danach den Generator neu starten (\texttt{docker compose -{}-profile demo restart generator}). Vorteil: Die Datei
+ist zugleich die Dokumentation Ihres Messaufbaus -- legen Sie für jede Messreihe eine Kopie ab.
+
+{\small
+\begin{tabularx}{\textwidth}{@{}>{\ttfamily}l X@{}}
+aoi\_modus      & \texttt{zentral}, \texttt{edge} oder \texttt{hybrid} \\
+aoi\_format     & \texttt{png} (verlustfrei) oder \texttt{jpeg} (kleiner, verlustbehaftet) \\
+aoi\_aufloesung & Faktor zur Grundauflösung 790\,×\,685 Pixel; \texttt{2.5} $\approx$ 2000\,×\,1700 (Standard) \\
+aoi\_stichprobe & bei \texttt{hybrid}: Anteil der IO-Bilder, die trotzdem abgelegt werden (Standard \texttt{0.01}) \\
+aoi\_fehlt      & Wahrscheinlichkeit, dass ein Stein fehlt -- steuert also die NIO-Quote (Standard \texttt{0.01}) \\
+takt            & Sekunden zwischen zwei Platinen (Standard \texttt{8}) \\
+\end{tabularx}}
+
+\subsection{Was Sie messen -- und womit}
+{\small
+\begin{tabularx}{\textwidth}{@{}>{\bfseries}p{3.1cm} X@{}}
+\toprule
+\normalfont\bfseries Messgröße & \bfseries Werkzeug \\
+\midrule
+Datenrate über MQTT      & Grafana, Panel \glqq AOI: Datenmenge der Kamera\grqq{} (Linie oben im Dashboard wählen).
+                           Der Generator meldet alle 10\,s die Byte pro Sekunde (\texttt{aoi\_datenrate}). \\
+Datenrate in die Ablage  & dasselbe Panel, Reihe \texttt{aoi\_ablagerate}; zusätzlich die Größe des Buckets
+                           \texttt{aoi} in der Bildablage (\texttt{/storage}) vor und nach der Messung \\
+Rechenlast               & \texttt{docker stats}: CPU und Speicher der Container (dort heißen sie \texttt{akis-aoi-1},
+                           \texttt{akis-generator-1}, \texttt{akis-mosquitto-1}). Die Last kommt stoßweise, je Platine --
+                           eine Weile beobachten und typische Werte notieren. Wo steigt sie, wenn Sie von zentral
+                           auf edge umschalten? \\
+NIO-Anteil               & Grafana, Panel \glqq AOI: NIO-Anteil (10 min)\grqq{} -- wichtig für die Hybrid-Rechnung \\
+Bildgröße einzeln        & ein Bild aus der Bildablage herunterladen; dazu die echten Fotos der Pi-Kamera zum Vergleich \\
+\bottomrule
+\end{tabularx}}
+
+\begin{hinweis}{Gut messen}
+\begin{itemize}
+  \item \textbf{Eine Größe auf einmal ändern.} Sonst ist hinterher unklar, was den Unterschied gemacht hat.
+  \item \textbf{Lange genug messen:} je Einstellung mindestens 10 Minuten; die ersten zwei Minuten nach
+        einem Neustart nicht mitzählen.
+  \item \textbf{Vorher aufschreiben, was Sie erwarten} -- und danach vergleichen. Abweichungen sind oft
+        der interessanteste Teil.
+  \item \textbf{Messprotokoll führen} (Tabelle unten), Screenshots der Grafana-Panels mit sichtbarem Zeitraum.
+\end{itemize}
+\end{hinweis}
+
+\subsection{Vorlage für das Messprotokoll}
+{\small
+\begin{tabularx}{\textwidth}{@{}l l l l l X X X@{}}
+\toprule
+\bfseries Nr. & \bfseries Linie & \bfseries Modus & \bfseries Format & \bfseries Aufl. & \bfseries MQTT [kB/s] &
+\bfseries Ablage [kB/s] & \bfseries CPU aoi / generator \\
+\midrule
+1 & linie1 & zentral & png  & 2.5 & & & \\
+2 & linie1 & zentral & jpeg & 2.5 & & & \\
+3 & linie1 & edge    & --   & --  & & & \\
+4 & linie1 & hybrid  & png  & 2.5 & & & \\
+\dots & & & & & & & \\
+\bottomrule
+\end{tabularx}}
+
+\subsection{Grenzen der Messung -- unbedingt diskutieren}
+Der ganze Stack läuft auf \emph{einem} Rechner: Das \glqq Netz\grqq{} zwischen Kamera und Zentrale ist in
+Wahrheit Ihr Arbeitsspeicher, es gibt keine echte Bandbreitengrenze und kaum Latenz. Messen lassen sich
+deshalb vor allem \textbf{Datenmengen} und \textbf{Rechenlast}. Was das in einem echten Werksnetz bedeutet,
+ergibt sich erst durch die \textbf{Hochrechnung} -- und durch den Vergleich mit dem, was die Literatur
+über reale Netze und Geräte sagt. Auch die Rechenlast eines Laptops ist nicht die eines Raspberry Pi.
+Genau diese Übertragung ist ein Kern der Arbeit.
+
+% =====================================================================
+\section{Teil 4 \textperiodcentered{} Die Aufgabe}
+
+\begin{aufgabe}{Kern}
+\begin{itemize}
+  \item \textbf{Überblick:} Edge Computing in der Fertigung aufbereiten -- Begriffe, Gründe, Architekturen,
+        Betrieb (Fragen aus Teil~1, Schwerpunkte nach Wahl).
+  \item \textbf{Messen:} die drei Varianten im Demo-Stack betreiben und vermessen; Bildformat und Auflösung
+        variieren (Teil~3).
+  \item \textbf{Hochrechnen:} von einer Linie auf die Ruhrplatine AG (40 Linien, 6 Werke, unterschiedliche Takte
+        und NIO-Quoten) -- als Tabelle oder kleine Tabellenkalkulation.
+  \item \textbf{Empfehlen:} Welche Variante für welche Situation? Unter welchen Bedingungen würde sich die
+        Empfehlung ändern?
+\end{itemize}
+\end{aufgabe}
+
+\begin{aufgabe}{Mögliche Erweiterungen}
+\begin{itemize}
+  \item \textbf{Ausfälle:} Was passiert in jeder Variante, wenn die Zentrale (\texttt{docker compose stop aoi})
+        oder die Bildablage (\texttt{docker compose stop s3}) eine Weile weg ist? Gehen Ergebnisse verloren?
+  \item \textbf{Bildqualität:} Ab welcher Auflösung oder JPEG-Stufe entscheidet die Prüfung falsch? Die Simulation
+        liefert zu jeder Platine die \glqq Wahrheit\grqq{} mit (Topic \texttt{.../sim/aoi}). Hier hilft ein
+        kleines Skript -- sprechen Sie uns an.
+\end{itemize}
+\end{aufgabe}
+
+\subsection{Vorschlag für die Gliederung des Vortrags}
+\begin{enumerate}[label=\arabic*.,leftmargin=1.6em]
+  \item \textbf{Das Problem:} die AOI der Ruhrplatine AG -- Bild oder Ergebnis?
+  \item \textbf{Edge Computing im Überblick:} Begriffe, Gründe, Architekturen, Betrieb
+  \item \textbf{Der Messaufbau:} Demo-Stack, Varianten, Messgrößen
+  \item \textbf{Ergebnisse:} Messreihen und Hochrechnung
+  \item \textbf{Empfehlung und Grenzen:} Was würden Sie der Ruhrplatine AG raten -- und wie sicher ist das?
+\end{enumerate}
+
+\begin{info}{Hilfe}
+Hakt es bei Docker oder beim Messen, lieber früh fragen als lange suchen. Fehlermeldungen am besten als
+Text (nicht als Foto) mitschicken, dazu die Ausgabe von \texttt{docker compose ps}.
+Die echten Fotos der Pi-Kamera gibt es auf Anfrage.
+\end{info}
+
+\end{document}

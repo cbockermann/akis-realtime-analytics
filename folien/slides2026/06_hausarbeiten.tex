@@ -98,7 +98,7 @@
     {\Large\bfseries\color{hsbo} A}\\[0.5ex]
     \textbf{Bild oder Ergebnis?}\\[1ex]
     {\footnotesize Zentrale, Edge- oder Hybrid-Auswertung -- was kostet was?\\[1ex]
-    \color{grau}Schwerpunkt: messen und abwägen}};
+    \color{grau}Schwerpunkt: Überblick und eigene Messungen}};
   \node[thema=blau] (b) at (4.0,0) {%
     {\Large\bfseries\color{blau} B}\\[0.5ex]
     \textbf{AOI robust machen}\\[1ex]
@@ -107,8 +107,8 @@
   \node[thema=green!50!black] (c) at (8.0,0) {%
     {\Large\bfseries\color{green!50!black} C}\\[0.5ex]
     \textbf{OPC UA für die LEGO-Fabrik}\\[1ex]
-    {\footnotesize Wo wären die Einstiegspunkte für einen Industriestandard?\\[1ex]
-    \color{grau}Schwerpunkt: Recherche, Modellierung}};
+    {\footnotesize Konzept: vom Gerät bis zur Kennzahl -- mit einem Industriestandard\\[1ex]
+    \color{grau}Schwerpunkt: Konzept, Modellierung}};
 \end{tikzpicture}
 \end{center}
 
@@ -161,26 +161,25 @@ Wo wird es ausgewertet -- und was muss dafür übers Netz?}
 \begin{columns}[T]
 \begin{column}{0.52\textwidth}
 \small
-\textbf{Kern} {\footnotesize\color{grau}(allein)}
+\textbf{Kern}
 \begin{itemize}
-  \item die drei Modi vermessen: \\
-        Latenz, Datenrate, Speicher
-  \item mit \textbf{echten Bildern}: \\
-        Auflösung, PNG oder JPEG?
+  \item \textbf{Überblick:} Edge Computing in der Fertigung
+  \item \textbf{Messen:} die drei Modi im Demo-Stack
   \item hochrechnen auf 40 Linien, 6 Werke
 \end{itemize}
 
 \medskip
-\textbf{Erweiterung} {\footnotesize\color{grau}(zu zweit)}
+\textbf{Erweiterung}
 \begin{itemize}
-  \item Ab welcher Bildqualität kippt die Erkennung?
+  \item Ausfälle simulieren
+  \item Bildqualität vs.\ Erkennung
 \end{itemize}
 \end{column}
 \begin{column}{0.44\textwidth}
 \small
 \textbf{Ergebnis}
 \begin{itemize}
-  \item Messaufbau und Messreihen
+  \item Überblicksvortrag mit eigenen Messreihen
   \item Empfehlung, begründet mit Zahlen
 \end{itemize}
 
@@ -188,8 +187,8 @@ Wo wird es ausgewertet -- und was muss dafür übers Netz?}
 \textbf{Startpunkte}
 {\footnotesize
 \begin{itemize}
-  \item \texttt{generator.py}: \texttt{aoi\_modus}, \texttt{aoi\_format}, \texttt{aoi\_aufloesung}
-  \item Kennzahl \texttt{kpi/aoi\_datenrate}, Panel \emph{AOI: Datenmenge}
+  \item Handout mit \textbf{Einstieg in Docker}
+  \item Leitstand, Grafana, \texttt{docker stats}
   \item Bilddatensatz der Pi-Kamera
 \end{itemize}}
 \end{column}
@@ -261,27 +260,28 @@ mit \emph{synthetischen} Bildern trainiert wurde?
 % --- C: OPC UA -----------------------------------------------------
 \begin{frame}{C \textperiodcentered{} OPC UA für die LEGO-Fabrik}
 \vspace{-1ex}
-\textbf{Ausgangslage:} Unsere Linie spricht \emph{einfaches JSON über MQTT}.
-In der Industrie ist \textbf{OPC UA} der Standard -- mit Informationsmodellen statt Topics.
+{\small\textbf{Ausgangslage:} In der LEGO-Fabrik arbeiten ESP32 an den RFID-Lesern, zwei Spike-Prime-Hubs
+(Roboter, Band und Magazin) und ein Raspberry Pi mit Kamera -- verbunden über \emph{JSON und MQTT}.
+In der Industrie ist \textbf{OPC UA} der Standard.}
 
 \begin{center}
 \begin{tikzpicture}[font=\scriptsize,
     box/.style={draw,rounded corners=2pt,align=center,minimum height=6mm,inner sep=3pt,minimum width=2.1cm},
     frage/.style={circle,fill=green!50!black,text=white,font=\scriptsize\bfseries,inner sep=1pt,minimum size=4mm},
     pfeil/.style={-{Latex},thick}]
-  \node[box] (geraet) at (0,0) {RFID-Leser,\\Kamera, Motoren};
-  \node[box] (gw) at (3.6,0) {Gateway\\pro Linie};
-  \node[box] (zen) at (7.2,0) {Leitstand,\\MES};
+  \node[box] (geraet) at (0,0) {ESP32, Spike Hubs,\\Raspberry Pi};
+  \node[box] (gw) at (3.6,0) {Gateway\\an der Linie};
+  \node[box,fill=rot2,draw=hsbo] (zen) at (7.2,0) {KPIs im\\Leitstand};
   \draw[pfeil] (geraet) -- (gw);
   \draw[pfeil] (gw) -- (zen);
   \node[frage] at (0,0.75) {1};  \node[anchor=west] at (0.25,0.75) {OPC-UA-Server auf dem Gerät?};
   \node[frage] at (3.6,-0.75) {2};  \node[anchor=west] at (3.85,-0.75) {oder im Gateway?};
-  \node[frage] at (5.4,0.75) {3};  \node[anchor=west] at (5.65,0.75) {Client/Server oder PubSub über MQTT?};
+  \node[frage] at (5.4,0.75) {3};  \node[anchor=west] at (5.65,0.75) {Client/Server oder PubSub?};
 \end{tikzpicture}
 \end{center}
 
-\textbf{Leitfrage:} Wo wären die Einstiegspunkte, wenn wir die LEGO-Fabrik
-\emph{industriell} anbinden wollten -- und was gewinnen wir gegenüber JSON über MQTT?
+{\small\textbf{Leitfrage:} Welche Daten braucht ein \textbf{Echtzeit-Reporting der Ziel-KPIs} -- und wie
+kommen sie mit OPC UA vom Gerät bis ins Dashboard?}
 \end{frame}
 
 \begin{frame}{C \textperiodcentered{} Die Aufgabe}
@@ -289,36 +289,34 @@ In der Industrie ist \textbf{OPC UA} der Standard -- mit Informationsmodellen st
 \begin{columns}[T]
 \begin{column}{0.52\textwidth}
 \small
-\textbf{Kern: Recherche} {\footnotesize\color{grau}(allein)}
+\textbf{Kern: Konzept}
 \begin{itemize}
-  \item \textbf{Informationsmodell:} Linie, Station, RFID, Kamera \\
-        {\footnotesize\color{grau}Companion Specs: AutoID, Machine Vision, \dots}
-  \item \textbf{Architektur:} Server auf Gerät, Gateway oder zentral
-  \item \textbf{Transport:} Client/Server, PubSub, MQTT, Sparkplug B
+  \item \textbf{Ziel-KPIs} wählen, Datenbedarf ableiten
+  \item \textbf{Informationsmodell} der LEGO-Fabrik
+  \item \textbf{Architektur} je Komponente
 \end{itemize}
 
 \medskip
-\textbf{Erweiterung} {\footnotesize\color{grau}(zu zweit)}
+\textbf{Erweiterung}
 \begin{itemize}
-  \item Prototyp: OPC-UA-Server, gespeist aus dem Generator
+  \item Prototyp: OPC-UA-Gateway, gespeist aus dem Generator
 \end{itemize}
 \end{column}
 \begin{column}{0.44\textwidth}
 \small
 \textbf{Ergebnis}
 \begin{itemize}
-  \item Landkarte der Optionen: \\
-        Aufwand, Nutzen, Risiken
-  \item Empfehlung für Linie 3
+  \item Konzept: vom Gerät bis zur Kennzahl
+  \item Empfehlung für die LEGO-Fabrik
 \end{itemize}
 
 \medskip
 \textbf{Startpunkte}
 {\footnotesize
 \begin{itemize}
-  \item OPC Foundation: Spezifikationen
-  \item Python \texttt{asyncua}, UaExpert als Client
-  \item unser Topic-Schema als Vergleich
+  \item Handout mit Komponenten und KPI-Kandidaten
+  \item Companion Specs: AutoID, Machine Vision, Machinery
+  \item Python \texttt{asyncua}, UaExpert
 \end{itemize}}
 \end{column}
 \end{columns}

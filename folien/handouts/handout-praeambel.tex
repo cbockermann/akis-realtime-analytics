@@ -1,0 +1,90 @@
+%% Gemeinsame Präambel der Handouts zu den Hausarbeiten (je 2 Seiten A4)
+%%
+\usepackage[ngerman]{babel}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[scaled=0.92]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{microtype}
+\usepackage[a4paper,top=2.2cm,bottom=2cm,left=2cm,right=2cm,headsep=6mm]{geometry}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds,shapes.geometric}
+\usepackage{enumitem}
+\usepackage{tabularx,booktabs}
+\usepackage[most]{tcolorbox}
+\usepackage{listings}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage{scrlayer-scrpage}
+\usepackage{lastpage}
+
+\graphicspath{{../graphics/}}
+
+% Farben wie im Foliensatz (beamercolorthemehsbo)
+\definecolor{hsbo}{RGB}{210,42,33}
+\definecolor{rot2}{RGB}{243,201,199}
+\definecolor{grau}{RGB}{128,128,128}
+\definecolor{grau1}{RGB}{192,192,192}
+\definecolor{grau2}{RGB}{223,223,223}
+\definecolor{blau}{RGB}{77,136,255}
+\definecolor{blau2}{RGB}{204,230,255}
+\definecolor{gruen}{RGB}{0,128,0}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.6ex}
+\setlist{nosep,leftmargin=1.3em,topsep=0.3ex}
+\setlist[itemize]{label={\color{hsbo}\textbullet}}
+
+% Kopf- und Fußzeile
+\pagestyle{scrheadings}
+\clearpairofpagestyles
+\setkomafont{pagehead}{\footnotesize\color{grau}}
+\setkomafont{pagefoot}{\footnotesize\color{grau}}
+\ihead{AKIS \textperiodcentered{} Echtzeitdaten und Visualisierung \textperiodcentered{} Hausarbeit WS 2026/27}
+\ohead{\handoutkurz}
+\ifoot{Christian Bockermann \textperiodcentered{} Hochschule Bochum}
+\ofoot{Seite \thepage{} von \pageref*{LastPage}}
+
+% Überschriften
+\makeatletter
+\renewcommand{\section}[1]{\par\vspace{1.4ex}%
+  {\color{hsbo}\large\bfseries #1}\par\nobreak\vspace{0.3ex}}
+\renewcommand{\subsection}[1]{\par\vspace{0.8ex}{\bfseries #1}\par\nobreak}
+\makeatother
+
+% Titelblock: \handouttitel{Buchstabe}{Titel}{Untertitel}
+\newcommand{\handouttitel}[3]{%
+  \begin{tikzpicture}
+    \node[fill=hsbo,text=white,font=\Huge\bfseries,minimum size=1.5cm,inner sep=0] (b) {#1};
+    \node[right=4mm of b.north east,anchor=north west,text width=13.6cm,align=left] {%
+      {\color{grau}\small Thema #1 für die Hausarbeit}\\[0.3ex]
+      {\LARGE\bfseries #2}\\[0.6ex]
+      {\large #3}};
+  \end{tikzpicture}\par\vspace{1ex}}
+
+% Kästen
+\newtcolorbox{leitfrage}{colback=rot2!45,colframe=hsbo,boxrule=0.6pt,arc=1mm,
+  left=2mm,right=2mm,top=1mm,bottom=1mm,fontupper=\normalsize}
+\newtcolorbox{info}[1]{colback=blau2!50,colframe=blau,boxrule=0.6pt,arc=1mm,
+  left=2mm,right=2mm,top=1mm,bottom=1mm,fonttitle=\bfseries\small,
+  coltitle=black,colbacktitle=blau2,title={#1},fontupper=\small}
+\newtcolorbox{aufgabe}[1]{colback=white,colframe=grau1,boxrule=0.6pt,arc=1mm,
+  left=2mm,right=2mm,top=1mm,bottom=1mm,fonttitle=\bfseries,
+  coltitle=black,colbacktitle=grau2,title={#1},fontupper=\small}
+
+\lstdefinestyle{plain}{basicstyle=\ttfamily\footnotesize,showstringspaces=false,
+  backgroundcolor=\color{black!4},frame=tb,rulecolor=\color{black!20},
+  framexleftmargin=1ex,xleftmargin=1ex,breaklines=true,columns=fullflexible}
+\lstset{style=plain}
+
+% Kommandozeile (Terminal / PowerShell)
+\lstdefinestyle{shell}{style=plain,backgroundcolor=\color{black!80},basicstyle=\ttfamily\footnotesize\color{white},
+  rulecolor=\color{black!80}}
+\lstnewenvironment{shell}{\lstset{style=shell}}{}
+
+% Hinweis-Kasten (Stolpersteine, Tipps)
+\newtcolorbox{hinweis}[1]{colback=yellow!8,colframe=orange!70!black,boxrule=0.6pt,arc=1mm,
+  left=2mm,right=2mm,top=1mm,bottom=1mm,fonttitle=\bfseries\small,
+  coltitle=black,colbacktitle=yellow!25,title={#1},fontupper=\small}

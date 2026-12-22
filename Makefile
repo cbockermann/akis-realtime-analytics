@@ -6,7 +6,7 @@
 #
 # Alle Ziele aus folien/Makefile und docker/Makefile funktionieren auch hier.
 
-FOLIEN_ZIELE := folien hausarbeiten alt gantt distclean
+FOLIEN_ZIELE := folien hausarbeiten handouts alt gantt distclean
 
 .PHONY: all clean $(FOLIEN_ZIELE)
 
